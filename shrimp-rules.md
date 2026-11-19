@@ -2,7 +2,7 @@
 
 ## 프로젝트 개요
 
-**노션 기반 견적서 관리 시스템 MVP** - 노션을 데이터베이스로 활용하여 견적서를 관리하고, 클라이언트가 웹에서 조회 및 PDF 다운로드
+**노션 기반 AI 프로젝트 포트폴리오 CMS** - 노션 '개발 프로젝트' DB를 CMS로 활용하여 웹 포트폴리오(목록·필터·상세)에 자동 반영 (상세: `docs/PRD.md`)
 
 ### 핵심 기술 스택
 
@@ -16,15 +16,13 @@
 
 **포함**:
 
-- 견적서 조회 페이지 (`/invoice/[id]`)
-- Notion API 연동
-- PDF 다운로드 기능
+- 홈(`/`), 프로젝트 목록(`/projects`), 프로젝트 상세(`/projects/[id]`)
+- Notion API 연동 (공개 필드 화이트리스트)
 
 **제외** (MVP 이후):
 
-- 관리자 대시보드
-- 이메일 발송
-- 템플릿 커스터마이징
+- 관리자 대시보드 및 인증
+- 방문 통계, 다국어, 문의 폼
 
 ---
 
@@ -35,7 +33,7 @@
 ```
 src/
 ├── app/              # App Router 페이지만 배치
-│   ├── invoice/[id]/ # 동적 라우트
+│   ├── projects/[id]/ # 동적 라우트
 │   └── layout.tsx    # 루트 레이아웃
 ├── components/       # 컴포넌트 분류
 │   ├── ui/          # shadcn/ui 기본 컴포넌트
@@ -75,7 +73,7 @@ import { Button } from '../../../components/ui/button'
 app/
 ├── layout.tsx
 ├── page.tsx
-└── invoice/[id]/page.tsx
+└── projects/[id]/page.tsx
 
 // ❌ 절대 금지: Pages Router
 pages/
@@ -87,10 +85,10 @@ pages/
 
 ```typescript
 // ✅ 필수: 기본은 Server Component
-export default async function InvoicePage({ params }: InvoicePageProps) {
+export default async function ProjectPage({ params }: ProjectPageProps) {
   const { id } = await params  // async request API
-  const data = await getInvoice(id)
-  return <InvoiceView data={data} />
+  const data = await getProject(id)
+  return <ProjectView data={data} />
 }
 
 // ✅ 필수: 상호작용 필요 시에만 'use client'
@@ -138,25 +136,25 @@ export default function Page({ params }: { params: { id: string } }) {
 ### React Hook Form + Zod + Server Actions
 
 ```typescript
-// 1. lib/schemas/invoice.ts - 스키마 정의
+// 1. lib/schemas/project.ts - 스키마 정의
 import { z } from 'zod'
 
-export const invoiceSchema = z.object({
+export const projectSchema = z.object({
   clientName: z.string().min(1, '클라이언트명 필수'),
   amount: z.number().positive('금액은 양수'),
 })
 
-export type InvoiceFormData = z.infer<typeof invoiceSchema>
+export type ProjectFormData = z.infer<typeof projectSchema>
 
-// 2. app/actions/invoice.ts - Server Action
+// 2. app/actions/project.ts - Server Action
 'use server'
 
-export async function submitInvoiceAction(
+export async function submitProjectAction(
   prevState: ActionResult,
   formData: FormData
 ): Promise<ActionResult> {
   // 서버 사이드 검증 필수
-  const validated = invoiceSchema.safeParse({
+  const validated = projectSchema.safeParse({
     clientName: formData.get('clientName'),
     amount: Number(formData.get('amount')),
   })
@@ -170,25 +168,25 @@ export async function submitInvoiceAction(
   }
 
   // 비즈니스 로직
-  await saveInvoice(validated.data)
+  await saveProject(validated.data)
   return { success: true, message: '저장 완료' }
 }
 
-// 3. components/invoice-form.tsx - 폼 컴포넌트
+// 3. components/project-form.tsx - 폼 컴포넌트
 'use client'
 
 import { useActionState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 
-export function InvoiceForm() {
-  const [state, formAction, isPending] = useActionState(submitInvoiceAction, {
+export function ProjectForm() {
+  const [state, formAction, isPending] = useActionState(submitProjectAction, {
     success: false,
     message: '',
   })
 
-  const form = useForm<InvoiceFormData>({
-    resolver: zodResolver(invoiceSchema),
+  const form = useForm<ProjectFormData>({
+    resolver: zodResolver(projectSchema),
     mode: 'onChange',
   })
 
@@ -297,9 +295,9 @@ import { cn } from '@/lib/utils'
 
 ```typescript
 // ✅ Server Component (기본)
-export default async function InvoiceList() {
-  const invoices = await getInvoices()
-  return <div>{invoices.map(...)}</div>
+export default async function ProjectList() {
+  const projects = await getProjects()
+  return <div>{projects.map(...)}</div>
 }
 
 // ✅ Client Component (상호작용 필요시에만)
@@ -401,14 +399,14 @@ export const notion = new Client({
 })
 ```
 
-### 견적서 조회 구조
+### 프로젝트 조회 구조
 
 ```typescript
-// app/invoice/[id]/page.tsx
+// app/projects/[id]/page.tsx
 import { notion } from '@/lib/notion'
 import { notFound } from 'next/navigation'
 
-export default async function InvoicePage({ params }: InvoicePageProps) {
+export default async function ProjectPage({ params }: ProjectPageProps) {
   const { id } = await params
 
   try {
@@ -416,7 +414,7 @@ export default async function InvoicePage({ params }: InvoicePageProps) {
     const page = await notion.pages.retrieve({ page_id: id })
     const blocks = await notion.blocks.children.list({ block_id: id })
 
-    return <InvoiceView page={page} blocks={blocks} />
+    return <ProjectView page={page} blocks={blocks} />
   } catch (error) {
     notFound()
   }
@@ -443,7 +441,7 @@ export default async function InvoicePage({ params }: InvoicePageProps) {
 
 1. `lib/env.ts`: 환경 변수 추가
 2. `lib/notion.ts`: Notion 클라이언트 생성 (없으면 생성)
-3. `app/invoice/[id]/page.tsx`: API 호출 로직
+3. `app/projects/[id]/page.tsx`: API 호출 로직
 4. `.env.local`: 실제 API 키 설정
 
 ### 새 폼 추가 시
