@@ -88,29 +88,12 @@ export function formatCurrency(
 }
 
 /**
- * 견적서 상태를 한국어로 변환
- * @param status 견적서 상태
- * @returns 한국어 상태 텍스트
- */
-export function formatInvoiceStatus(
-  status: 'pending' | 'approved' | 'rejected'
-): string {
-  const statusMap = {
-    pending: '대기',
-    approved: '승인',
-    rejected: '거절',
-  }
-
-  return statusMap[status] || status
-}
-
-/**
  * 파일명에 안전한 문자열로 변환
  * @param text 원본 텍스트
  * @returns 파일명에 사용 가능한 문자열
  *
  * @example
- * sanitizeFilename('견적서 #001 (2025.10.07)') // "견적서-001-2025-10-07"
+ * sanitizeFilename('프로젝트 #001 (2025.10.07)') // "프로젝트-001-2025-10-07"
  */
 export function sanitizeFilename(text: string): string {
   return text
