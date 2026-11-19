@@ -4,18 +4,15 @@
 # 이 스크립트는 Claude Code가 Notification 이벤트를 발생시킬 때 실행됩니다.
 # 주로 권한 요청이나 사용자 입력 대기 상황에서 Slack 알림을 보냅니다.
 
-# .env 파일에서 Slack 웹훅 URL 로드
+# .env 파일에서 Slack 웹훅 URL 로드 (선택 사항)
+# 알림 설정이 없으면 오류 없이 건너뜀 (Slack 알림을 쓰려면 .env에 SLACK_WEBHOOK_URL 설정)
 if [ -f "$CLAUDE_PROJECT_DIR/.env" ]; then
     source "$CLAUDE_PROJECT_DIR/.env"
-else
-    echo "오류: .env 파일을 찾을 수 없습니다: $CLAUDE_PROJECT_DIR/.env" >&2
-    exit 1
 fi
 
-# Slack 웹훅 URL 확인
+# Slack 웹훅 URL이 없으면 알림 없이 정상 종료
 if [ -z "$SLACK_WEBHOOK_URL" ]; then
-    echo "오류: SLACK_WEBHOOK_URL이 설정되지 않았습니다." >&2
-    exit 1
+    exit 0
 fi
 
 # JSON 입력에서 메시지 추출 (있는 경우)
