@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { Geist_Mono, Noto_Sans_KR } from 'next/font/google'
 import './globals.css'
+import { Footer } from '@/components/layout/footer'
+import { Header } from '@/components/layout/header'
 import { ThemeProvider } from '@/components/providers/theme-provider'
 import { Toaster } from '@/components/ui/sonner'
 
@@ -20,9 +22,15 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: '견적서 조회 시스템',
+  title: {
+    default: 'AI 프로젝트 포트폴리오',
+    template: '%s | AI 프로젝트 포트폴리오',
+  },
   description:
-    '노션 기반 견적서 관리 시스템 - 웹에서 견적서를 확인하고 PDF로 다운로드하세요',
+    '노션에서 관리하는 AI 프로젝트 포트폴리오 - 프로젝트 목록, 기술 스택, 상세 내용을 확인하세요.',
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000'
+  ),
 }
 
 export default function RootLayout({
@@ -39,7 +47,11 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <div className="flex min-h-screen flex-col">
+            <Header />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </div>
           <Toaster />
         </ThemeProvider>
       </body>

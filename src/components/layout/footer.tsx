@@ -4,7 +4,8 @@ export function Footer() {
       <div className="container mx-auto px-4 py-6">
         <div className="text-center">
           <p className="text-muted-foreground text-sm">
-            © {new Date().getFullYear()} 견적서 시스템. All rights reserved.
+            © {new Date().getFullYear()} AI 프로젝트 포트폴리오. All rights
+            reserved.
           </p>
         </div>
       </div>

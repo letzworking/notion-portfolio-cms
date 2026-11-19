@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { Footer } from '@/components/layout/footer'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { FileQuestion, Home } from 'lucide-react'
@@ -12,8 +11,8 @@ import { FileQuestion, Home } from 'lucide-react'
  */
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col">
-      <main className="flex-1">
+    <div>
+      <main>
         <div className="container mx-auto px-4 py-16">
           <div className="mx-auto max-w-4xl">
             <Card className="mb-6">
@@ -63,7 +62,6 @@ export default function NotFound() {
           </div>
         </div>
       </main>
-      <Footer />
     </div>
   )
 }
