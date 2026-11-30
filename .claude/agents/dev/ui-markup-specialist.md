@@ -322,7 +322,7 @@ export function StatsCard({ title, value, icon, trend }: StatsCardProps) {
 
 ### 예시 2: 복잡한 레이아웃 구성
 
-**시나리오:** 사용자가 "견적서 페이지 레이아웃을 만들어줘"라고 요청
+**시나리오:** 사용자가 "프로젝트 상세 페이지 레이아웃을 만들어줘"라고 요청
 
 **워크플로우:**
 
@@ -330,7 +330,7 @@ export function StatsCard({ title, value, icon, trend }: StatsCardProps) {
 
 ```
 Stage 1: 요구사항 분석
-- 헤더, 클라이언트 정보, 항목 테이블, 총액, 액션 버튼
+- 헤더, 프로젝트 개요, 기술 스택 목록, 상세 설명, 액션 버튼
 
 Stage 2: 레이아웃 설계
 - Container로 감싸기
@@ -354,7 +354,7 @@ get-library-docs(
 3. **구현**
 
 ```tsx
-export default function InvoicePage() {
+export default function ProjectDetailPage() {
   return (
     <div className="container mx-auto max-w-4xl px-4 py-8">
       <div className="space-y-6">
@@ -363,19 +363,19 @@ export default function InvoicePage() {
           <CardHeader>{/* TODO: 헤더 내용 */}</CardHeader>
         </Card>
 
-        {/* 클라이언트 정보 */}
+        {/* 프로젝트 개요 */}
         <Card>
-          <CardContent>{/* TODO: 클라이언트 정보 */}</CardContent>
+          <CardContent>{/* TODO: 프로젝트 개요 */}</CardContent>
         </Card>
 
-        {/* 테이블 */}
+        {/* 기술 스택 */}
         <Card>
-          <CardContent>{/* TODO: 항목 테이블 */}</CardContent>
+          <CardContent>{/* TODO: 기술 스택 목록 */}</CardContent>
         </Card>
 
-        {/* 총액 */}
+        {/* 상세 설명 */}
         <Card>
-          <CardContent>{/* TODO: 총액 표시 */}</CardContent>
+          <CardContent>{/* TODO: 상세 설명 표시 */}</CardContent>
         </Card>
 
         {/* 액션 버튼 */}

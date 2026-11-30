@@ -91,7 +91,7 @@ allowed-tools: ['Read(docs/ROADMAP.md:*)', 'Edit(docs/ROADMAP.md:*)']
 - **Task 004: 공통 컴포넌트 라이브러리 구축** - 우선순위
   - shadcn/ui 설치 및 설정
   - 기본 UI 컴포넌트 추가
-  - 더미 견적서 데이터 생성 유틸리티
+  - 더미 프로젝트 데이터 생성 유틸리티
 
 **📅 최종 업데이트**: 2025-10-07
 **📊 진행 상황**: Phase 1 완료 (3/12 Tasks 완료)
@@ -103,7 +103,7 @@ allowed-tools: ['Read(docs/ROADMAP.md:*)', 'Edit(docs/ROADMAP.md:*)']
 - **Task 004: 공통 컴포넌트 라이브러리 구축** ✅ - 완료
   - ✅ shadcn/ui 설치 및 설정
   - ✅ 기본 UI 컴포넌트 추가
-  - ✅ 더미 견적서 데이터 생성 유틸리티
+  - ✅ 더미 프로젝트 데이터 생성 유틸리티
 
 **📅 최종 업데이트**: 2025-10-08
 **📊 진행 상황**: Phase 2 진행 중 (4/12 Tasks 완료)
@@ -140,7 +140,7 @@ allowed-tools: ['Read(docs/ROADMAP.md:*)', 'Edit(docs/ROADMAP.md:*)']
 # 출력 예시:
 현재 미완료 Task 목록:
 - Task 004: 공통 컴포넌트 라이브러리 구축
-- Task 005: 견적서 조회 페이지 UI 구현
+- Task 005: 프로젝트 목록·상세 페이지 UI 구현
 - Task 006: 에러 및 로딩 상태 UI 구현
 ...
 

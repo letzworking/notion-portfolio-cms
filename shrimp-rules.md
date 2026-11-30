@@ -1,535 +1,168 @@
-# 프로젝트 개발 규칙
+# 프로젝트 개발 규칙 (AI Agent 전용)
 
 ## 프로젝트 개요
 
-**노션 기반 AI 프로젝트 포트폴리오 CMS** - 노션 '개발 프로젝트' DB를 CMS로 활용하여 웹 포트폴리오(목록·필터·상세)에 자동 반영 (상세: `docs/PRD.md`)
+- 노션 '개발 프로젝트' DB를 CMS로 사용하는 AI 프로젝트 포트폴리오 사이트 (상세: `docs/PRD.md`, 진행 계획: `docs/ROADMAP.md`)
+- 스택: Next.js 15.5.3 (App Router + Turbopack), React 19.1.0, TypeScript 5, TailwindCSS v4, shadcn/ui (new-york), `@notionhq/client` v5
+- MVP 라우트: `/`, `/projects`, `/projects/[id]`, `/api/revalidate`(Task 017), `sitemap.ts`/`robots.ts`(Task 020)
+- MVP 제외: 관리자 화면·인증·방문 통계·다국어·문의 폼
+- 견적서 시스템은 정리 완료. 견적서 문서는 git 이력에서만 확인
 
-### 핵심 기술 스택
+## 문서 우선순위 (충돌 시 위에서 아래 순)
 
-- **프레임워크**: Next.js 15.5.3 (App Router + Turbopack)
-- **런타임**: React 19.1.0 + TypeScript 5
-- **스타일링**: TailwindCSS v4 + shadcn/ui (new-york)
-- **폼**: React Hook Form + Zod + Server Actions
-- **외부 API**: @notionhq/client (Notion API SDK)
+1. `docs/PRD.md`
+2. `docs/ROADMAP.md`
+3. `CLAUDE.md`
+4. `docs/guides/*.md`
+5. 이 문서
 
-### MVP 범위
+## 디렉토리 규칙
 
-**포함**:
+| 경로                          | 용도                                            |
+| ----------------------------- | ----------------------------------------------- |
+| `src/app/`                    | 라우트 파일만 (`page`/`layout`/`loading`/`error`/`not-found`/`route`) |
+| `src/components/ui/`          | shadcn/ui 생성물 — 직접 수정 금지               |
+| `src/components/layout/`      | Header, Footer, Container                       |
+| `src/components/providers/`   | Context 프로바이더 (`theme-provider`)           |
+| `src/components/project/`     | 프로젝트 카드·그리드·배지 (Task 005에서 생성)   |
+| `src/components/notion/`      | 노션 블록 렌더러 (Task 006에서 생성)            |
+| `src/lib/services/`           | 노션 조회 서비스 (`*.service.ts`)               |
+| `src/lib/utils/`              | 변환·파서 (`notion-parser.ts`)                  |
+| `src/lib/mock/`               | Phase 2 더미 데이터 (미생성, Phase 2 착수 시 생성) |
+| `src/types/`                  | 도메인 타입 (`project.ts`, `notion.ts`)         |
+| `tasks/`                      | Task 작업 파일 `XXX-description.md` (미생성, Task 착수 시 생성) |
 
-- 홈(`/`), 프로젝트 목록(`/projects`), 프로젝트 상세(`/projects/[id]`)
-- Notion API 연동 (공개 필드 화이트리스트)
+- 새 파일은 위 표의 경로에만 생성한다
+- 파일명·폴더명은 kebab-case, 컴포넌트명은 PascalCase
+- import는 `@/` 경로 별칭만 사용한다 (`../` 상대 경로 금지)
+- 단일 파일 300줄 초과 시 분할한다
 
-**제외** (MVP 이후):
+## 코드 스타일
 
-- 관리자 대시보드 및 인증
-- 방문 통계, 다국어, 문의 폼
+- Prettier 설정 준수: 스페이스 2칸, 세미콜론 없음, 작은따옴표, `trailingComma: es5`, `arrowParens: avoid`, 80자
+- 변수명 camelCase, 함수명은 동사로 시작 (`getProjects`, `formatDate`)
+- 주석·커밋 메시지·문서·사용자 노출 에러 메시지는 한국어, 식별자는 영어
+- 공개 함수에는 한국어 JSDoc 작성 (`@param`, 설명)
+- Props는 `interface`로 정의한다. 타입 없는 props 금지
+- `any` 금지. 불가피하면 `// eslint-disable-next-line` + 사유 주석 (기존 `lib/notion.ts`의 `data_sources` 접근만 예외)
 
----
+## Next.js 15 규칙
 
-## 프로젝트 구조 규칙
+- Server Component가 기본. `useState`/`useEffect`/이벤트 핸들러가 필요한 최소 단위만 `'use client'`로 분리한다
+- `params`, `searchParams`는 `Promise` 타입으로 받아 `await` 한다 (`cookies()`, `headers()`도 동일)
+- `error.tsx`는 반드시 `'use client'`
+- 존재하지 않거나 비공개인 프로젝트는 `notFound()` 호출
+- Pages Router, `getServerSideProps`, `getStaticProps` 사용 금지
 
-### 필수 디렉토리 구조
-
-```
-src/
-├── app/              # App Router 페이지만 배치
-│   ├── projects/[id]/ # 동적 라우트
-│   └── layout.tsx    # 루트 레이아웃
-├── components/       # 컴포넌트 분류
-│   ├── ui/          # shadcn/ui 기본 컴포넌트
-│   ├── layout/      # 레이아웃 컴포넌트
-│   └── providers/   # Context 프로바이더
-└── lib/             # 유틸리티 및 설정
-    ├── utils.ts     # cn() 헬퍼
-    └── env.ts       # 환경변수 검증
-```
-
-### 경로 별칭 사용 필수
-
-```typescript
-// ✅ 필수: 경로 별칭 사용
-import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
-
-// ❌ 금지: 상대 경로 사용
-import { Button } from '../../../components/ui/button'
-```
-
-### 파일 네이밍
-
-- **컴포넌트 파일**: kebab-case (`user-profile.tsx`)
-- **컴포넌트명**: PascalCase (`UserProfile`)
-- **폴더명**: kebab-case (`user-settings/`)
-- **금지**: snake_case, PascalCase 폴더명
-
----
-
-## Next.js 15.5.3 필수 규칙
-
-### App Router 엄격 사용
-
-```typescript
-// ✅ 필수: App Router 구조
-app/
-├── layout.tsx
-├── page.tsx
-└── projects/[id]/page.tsx
-
-// ❌ 절대 금지: Pages Router
-pages/
-├── index.tsx
-└── _app.tsx
-```
-
-### Server Components 우선 설계
-
-```typescript
-// ✅ 필수: 기본은 Server Component
-export default async function ProjectPage({ params }: ProjectPageProps) {
-  const { id } = await params  // async request API
-  const data = await getProject(id)
-  return <ProjectView data={data} />
-}
-
-// ✅ 필수: 상호작용 필요 시에만 'use client'
-'use client'
-export function InteractiveButton() {
-  const [clicked, setClicked] = useState(false)
-  return <button onClick={() => setClicked(true)}>클릭</button>
-}
-```
-
-### async request APIs 필수
-
-```typescript
-// ✅ 필수: params, searchParams, cookies, headers는 await
-export default async function Page({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ id: string }>
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
-}) {
+```tsx
+// ✅
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const query = await searchParams
-  const cookieStore = await cookies()
-  const headersList = await headers()
+  const project = await getProjectById(id)
+  if (!project) notFound()
+  return <ProjectView project={project} />
 }
 
-// ❌ 금지: 동기식 접근
-export default function Page({ params }: { params: { id: string } }) {
-  const data = getData(params.id) // 에러 발생
-}
+// ❌
+export default function Page({ params }: { params: { id: string } }) {}
 ```
 
-### 금지 사항
+## 노션 연동 규칙 (핵심)
 
-- Pages Router 사용 금지
-- `getServerSideProps`, `getStaticProps` 사용 금지
-- params/searchParams 동기 접근 금지
-- 'use client' 없이 useState, useEffect 사용 금지
+- Notion SDK는 v5. DB 쿼리는 `notion.dataSources.query({ data_source_id })` 사용. `databases.query` 사용 금지
+- `data_source_id`는 `getDataSourceId()`(`src/lib/notion.ts`)로만 얻는다
+- 노션 클라이언트는 `src/lib/notion.ts`의 `notion` 인스턴스만 사용한다. 다른 곳에서 `new Client()` 금지
+- 노션 호출은 `src/lib/services/project.service.ts` 안에서만 수행한다. 페이지·컴포넌트에서 `notion`을 직접 import 금지
+- 속성명은 `NOTION_PROPS`(`src/lib/constants.ts`)로만 참조한다. 속성명 문자열 하드코딩 금지
+- `NOTION_PROPS`가 곧 공개 필드 화이트리스트다. 목록에 없는 속성은 `Project`로 변환하지 않는다
+- **절대 노출 금지 필드**: `비고`, `소스 위치`, `문서 위치`, `09 문서`, `마지막 동기화` — `NOTION_PROPS`·`Project`·HTML·RSC 페이로드에 포함 금지
+- 노출 조건은 `카테고리 ∋ AI` AND `공개 = true`. 쿼리 필터와 `isPublishedProject()` 이중 검증을 유지한다
+- 노션 응답 → `Project` 변환은 `transformNotionToProject()`에서만 수행한다. 노션 원본 객체를 컴포넌트에 전달 금지
+- 조회 함수는 `createCachedFetcher`(`unstable_cache`, 300초, 태그 `projects`)로 감싼다. 동시 요청은 `withDedup`으로 합친다
+- 캐시 태그·주기는 `CACHE_TAGS`, `REVALIDATE_SECONDS`만 사용한다. 숫자 하드코딩 금지
+- 노션 호출은 try-catch 후 `logger.error`로 기록하고, 사용자 메시지는 `ERROR_MESSAGES`를 사용한다. 토큰·내부 정보는 로그와 응답에 출력 금지
 
----
+## 환경변수
 
-## 폼 처리 필수 패턴
+- 변수는 `src/lib/env.ts`의 Zod `envSchema`를 거쳐서만 읽는다. `process.env` 직접 접근 금지
+- 필수: `NOTION_API_KEY`(`secret_`/`ntn_` 접두사), `NOTION_DATABASE_ID`(32자). 선택: `NEXT_PUBLIC_BASE_URL`, `REVALIDATE_SECRET`(16자 이상), `VERCEL_URL`
+- 클라이언트 컴포넌트에서 `env` import 금지 (`NEXT_PUBLIC_` 외 노출 위험)
+- 변수 추가 시 아래 3곳을 함께 수정한다
 
-### React Hook Form + Zod + Server Actions
+| 순서 | 파일                                               |
+| ---- | -------------------------------------------------- |
+| 1    | `src/lib/env.ts` — `envSchema` + `envSchema.parse` 인자 |
+| 2    | `.env.local.example`                               |
+| 3    | `README.md` 환경변수 안내 (있는 경우)              |
 
-```typescript
-// 1. lib/schemas/project.ts - 스키마 정의
-import { z } from 'zod'
+## 스타일링
 
-export const projectSchema = z.object({
-  clientName: z.string().min(1, '클라이언트명 필수'),
-  amount: z.number().positive('금액은 양수'),
-})
+- Tailwind 유틸리티 클래스 사용. 조건부 클래스는 `cn()`(`@/lib/utils`) 사용
+- 색상은 시맨틱 토큰(`bg-background`, `text-foreground`, `text-muted-foreground`, `bg-primary` 등)만 사용
+- 인라인 `style`, 템플릿 문자열 클래스 조합 금지
+- 모바일 우선 작성 후 `sm:`/`md:`/`lg:`로 확장. 다크모드는 `next-themes` + 토큰으로 대응
+- 새 UI 프리미티브는 `npx shadcn@latest add <name>`으로 추가한다. `components/ui/` 수동 편집 금지
+- 이미지는 `next/image` 사용, `alt` 필수. 인터랙티브 요소는 키보드 접근 가능해야 한다 (WCAG 2.1 AA)
 
-export type ProjectFormData = z.infer<typeof projectSchema>
-
-// 2. app/actions/project.ts - Server Action
-'use server'
-
-export async function submitProjectAction(
-  prevState: ActionResult,
-  formData: FormData
-): Promise<ActionResult> {
-  // 서버 사이드 검증 필수
-  const validated = projectSchema.safeParse({
-    clientName: formData.get('clientName'),
-    amount: Number(formData.get('amount')),
-  })
-
-  if (!validated.success) {
-    return {
-      success: false,
-      message: '입력 오류',
-      errors: validated.error.flatten().fieldErrors,
-    }
-  }
-
-  // 비즈니스 로직
-  await saveProject(validated.data)
-  return { success: true, message: '저장 완료' }
-}
-
-// 3. components/project-form.tsx - 폼 컴포넌트
-'use client'
-
-import { useActionState } from 'react'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-
-export function ProjectForm() {
-  const [state, formAction, isPending] = useActionState(submitProjectAction, {
-    success: false,
-    message: '',
-  })
-
-  const form = useForm<ProjectFormData>({
-    resolver: zodResolver(projectSchema),
-    mode: 'onChange',
-  })
-
-  return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(data => {
-        const formData = new FormData()
-        Object.entries(data).forEach(([key, value]) => {
-          formData.append(key, String(value))
-        })
-        formAction(formData)
-      })}>
-        {/* 폼 필드 */}
-      </form>
-    </Form>
-  )
-}
+```tsx
+// ✅
+<div className={cn('rounded-lg bg-card p-4', isActive && 'border-primary')} />
+// ❌
+<div style={{ padding: 16 }} className="bg-white text-black" />
 ```
 
-### 필수 규칙
-
-- Zod 스키마로 타입 정의
-- 서버-클라이언트 이중 검증 필수
-- Server Actions에서 스키마 검증 수행
-- `useActionState`로 서버 상태 관리
-
----
-
-## 스타일링 규칙
-
-### TailwindCSS v4 유틸리티 클래스 우선
-
-```typescript
-// ✅ 필수: Tailwind 유틸리티 클래스
-<div className="flex items-center justify-between rounded-lg bg-background p-4">
-  <h2 className="text-lg font-semibold text-foreground">제목</h2>
-</div>
-
-// ❌ 금지: 인라인 스타일
-<div style={{ display: 'flex', padding: '16px' }}>
-  <h2 style={{ fontSize: '18px' }}>제목</h2>
-</div>
-```
-
-### shadcn/ui 컴포넌트 활용
-
-```bash
-# 새 컴포넌트 추가
-npx shadcn@latest add button
-npx shadcn@latest add card
-```
-
-```typescript
-// ✅ 필수: shadcn/ui 컴포넌트 사용
-import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
-
-<Card>
-  <Button variant="outline">버튼</Button>
-</Card>
-```
-
-### cn() 함수로 클래스 조합
-
-```typescript
-import { cn } from '@/lib/utils'
-
-// ✅ 필수: cn() 함수 사용
-<div className={cn(
-  "base-classes",
-  isActive && "active-classes",
-  className
-)}>
-
-// ❌ 금지: 문자열 직접 조합
-<div className={`base ${isActive ? 'active' : ''} ${className}`}>
-```
-
-### 시맨틱 색상 변수 (다크모드 대응)
-
-```typescript
-// ✅ 필수: CSS 변수 기반 시맨틱 색상
-<div className="bg-background text-foreground">
-  <h1 className="text-primary">제목</h1>
-  <p className="text-muted-foreground">설명</p>
-</div>
-
-// ❌ 금지: 하드코딩된 색상
-<div className="bg-white text-black dark:bg-black dark:text-white">
-  <h1 className="text-blue-600">제목</h1>
-</div>
-```
-
-### 금지 사항
-
-- 인라인 스타일 (`style={{}}`) 금지
-- 하드코딩된 색상 클래스 금지 (`bg-white`, `text-black`)
-- 커스텀 CSS 클래스 최소화
-- `!important` 남용 금지
-
----
-
-## 컴포넌트 작성 규칙
-
-### Server Component 기본, 'use client' 최소화
-
-```typescript
-// ✅ Server Component (기본)
-export default async function ProjectList() {
-  const projects = await getProjects()
-  return <div>{projects.map(...)}</div>
-}
-
-// ✅ Client Component (상호작용 필요시에만)
-'use client'
-export function SearchForm() {
-  const [query, setQuery] = useState('')
-  return <input value={query} onChange={e => setQuery(e.target.value)} />
-}
-```
-
-### 단일 책임 원칙
-
-```typescript
-// ✅ 각 컴포넌트가 하나의 명확한 책임
-export function UserAvatar({ user }: { user: User }) {
-  return <Avatar><AvatarImage src={user.avatar} /></Avatar>
-}
-
-export function UserStatus({ isOnline }: { isOnline: boolean }) {
-  return <div className={cn("h-3 w-3 rounded-full", isOnline ? "bg-green-500" : "bg-gray-400")} />
-}
-
-// ❌ 여러 책임이 섞인 컴포넌트
-export function UserCard({ user }) {
-  // 아바타 + 상태 + 프로필 + 통계... (너무 많은 책임)
-}
-```
-
-### Props 인터페이스 정의 필수
-
-```typescript
-// ✅ 필수: 명확한 Props 타입
-interface ButtonProps {
-  children: React.ReactNode
-  variant?: 'default' | 'destructive' | 'outline'
-  size?: 'default' | 'sm' | 'lg'
-  disabled?: boolean
-  onClick?: () => void
-  className?: string
-}
-
-export function Button({ children, variant = 'default', ...props }: ButtonProps) {
-  return <button className={cn(buttonVariants({ variant }))} {...props}>{children}</button>
-}
-
-// ❌ Props 타입 없음
-export function Button(props) {
-  return <button {...props} />
-}
-```
-
-### 파일 크기 제한
-
-- 단일 파일: 300줄 이하 권장
-- 300줄 초과 시 분할 필수
-
----
-
-## 환경 변수 관리
-
-### lib/env.ts에서 Zod 검증 필수
-
-```typescript
-// lib/env.ts
-import { z } from 'zod'
-
-const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'production', 'test']),
-  NOTION_API_KEY: z.string().min(1, 'NOTION_API_KEY 필수'),
-  NOTION_DATABASE_ID: z.string().min(1, 'NOTION_DATABASE_ID 필수'),
-})
-
-export const env = envSchema.parse({
-  NODE_ENV: process.env.NODE_ENV,
-  NOTION_API_KEY: process.env.NOTION_API_KEY,
-  NOTION_DATABASE_ID: process.env.NOTION_DATABASE_ID,
-})
-```
-
-### 환경 변수 추가 시 필수 작업
-
-1. `.env.local` 또는 `.env.example`에 변수 추가
-2. `lib/env.ts`의 `envSchema`에 검증 규칙 추가
-3. `env` 객체 파싱에 변수 추가
-
----
-
-## Notion API 통합 규칙
-
-### Notion 클라이언트 초기화
-
-```typescript
-// lib/notion.ts
-import { Client } from '@notionhq/client'
-import { env } from './env'
-
-export const notion = new Client({
-  auth: env.NOTION_API_KEY,
-})
-```
-
-### 프로젝트 조회 구조
-
-```typescript
-// app/projects/[id]/page.tsx
-import { notion } from '@/lib/notion'
-import { notFound } from 'next/navigation'
-
-export default async function ProjectPage({ params }: ProjectPageProps) {
-  const { id } = await params
-
-  try {
-    // Notion 페이지 조회
-    const page = await notion.pages.retrieve({ page_id: id })
-    const blocks = await notion.blocks.children.list({ block_id: id })
-
-    return <ProjectView page={page} blocks={blocks} />
-  } catch (error) {
-    notFound()
-  }
-}
-```
-
-### 에러 처리 필수
-
-- Notion API 호출 시 try-catch 필수
-- 404 에러는 `notFound()` 호출
-- 500 에러는 `error.tsx`로 처리
-
----
-
-## 다중 파일 조정 규칙
-
-### 새 페이지 추가 시
-
-1. `src/app/[route]/page.tsx` 생성
-2. 필요 시 `layout.tsx`, `loading.tsx`, `error.tsx` 추가
-3. Server Component로 시작, 필요 시 Client Component 분리
-
-### Notion API 연동 시
-
-1. `lib/env.ts`: 환경 변수 추가
-2. `lib/notion.ts`: Notion 클라이언트 생성 (없으면 생성)
-3. `app/projects/[id]/page.tsx`: API 호출 로직
-4. `.env.local`: 실제 API 키 설정
-
-### 새 폼 추가 시
-
-1. `lib/schemas/[form-name].ts`: Zod 스키마 정의
-2. `app/actions/[action-name].ts`: Server Action 생성
-3. `components/[form-name]-form.tsx`: 폼 컴포넌트 ('use client')
-
----
-
-## 금지사항
-
-### 절대 금지 (엄격)
-
-- **Pages Router 사용 금지** - App Router만 사용
-- **getServerSideProps/getStaticProps 사용 금지** - Server Component 사용
-- **params/searchParams 동기 접근 금지** - 반드시 await
-- **인라인 스타일 금지** - Tailwind 클래스만 사용
-- **하드코딩된 색상 금지** - 시맨틱 색상 변수 사용
-- **클라이언트에서 환경 변수 직접 접근 금지** - env 객체 사용
-
-### 지양 사항 (권장)
-
-- 'use client' 남용 지양 - Server Component 우선
-- 커스텀 CSS 클래스 지양 - Tailwind 우선
-- 깊은 props drilling 지양 - Context 사용
-- 거대한 컴포넌트 지양 - 300줄 이하 유지
-
----
-
-## 코드 품질 체크리스트
-
-### 개발 완료 후 필수 실행
-
-```bash
-npm run check-all   # 타입 체크 + 린트 + 포맷 검사
-npm run build       # 빌드 테스트
-```
-
-### 컴포넌트 작성 후 확인
-
-- [ ] Server/Client Component 적절히 분리
-- [ ] Props 인터페이스 정의
-- [ ] Tailwind 클래스 사용
-- [ ] 시맨틱 색상 변수 사용
-- [ ] 파일 크기 300줄 이하
-- [ ] 단일 책임 원칙 준수
-
-### 폼 작성 후 확인
-
-- [ ] Zod 스키마 정의
-- [ ] Server Action 생성
-- [ ] 서버-클라이언트 이중 검증
-- [ ] useActionState 사용
-- [ ] 에러 메시지 한국어
-
----
-
-## AI Agent 결정 트리
-
-### 새 기능 구현 시
-
-1. **Server Component로 시작 가능?**
-   - YES → Server Component 사용
-   - NO (상호작용 필요) → 'use client' 사용
-
-2. **폼 처리 필요?**
-   - YES → React Hook Form + Zod + Server Actions 패턴 사용
-   - NO → 일반 컴포넌트
-
-3. **스타일링 필요?**
-   - 기본 UI → shadcn/ui 컴포넌트 사용
-   - 커스텀 스타일 → Tailwind 유틸리티 클래스
-   - 조건부 스타일 → cn() 함수
-
-4. **데이터 패칭 필요?**
-   - Notion 데이터 → lib/notion.ts 사용
-   - 기타 → Server Component에서 직접 fetch
-
-### 파일 수정 시
-
-1. **기존 파일 읽기 필수** - 수정 전 반드시 파일 읽기
-2. **패턴 일치 확인** - 기존 코드 스타일 유지
-3. **타입 정의 확인** - Props 인터페이스 존재 여부 확인
-4. **Import 경로 확인** - 경로 별칭 사용 여부 확인
-
----
-
-**📝 문서 버전**: v1.0
-**📅 작성일**: 2025-10-05
-**🎯 목표**: AI Agent가 즉시 실행 가능한 프로젝트별 규칙 제공
+## 파일 연동 규칙 (동시 수정 필수)
+
+| 변경 내용                    | 함께 수정할 파일                                                                 |
+| ---------------------------- | -------------------------------------------------------------------------------- |
+| 노션 속성 추가·변경          | `src/lib/constants.ts`(`NOTION_PROPS`) → `src/types/project.ts` → `src/lib/utils/notion-parser.ts` → (필터 대상이면) `project.service.ts` |
+| `ProjectStatus` 값 변경      | `src/types/project.ts`, `src/lib/constants.ts`(`PROJECT_STATUSES`), 상태 배지 컴포넌트 |
+| 새 라우트 추가               | `page.tsx` + `loading.tsx` + `error.tsx`, 상세 계열은 `not-found.tsx`, 공개 라우트는 `sitemap.ts`, 네비 대상이면 `components/layout/header.tsx` |
+| 캐시 주기·태그 변경          | `src/lib/constants.ts`, `src/app/api/revalidate/route.ts`                        |
+| 환경변수 추가                | 「환경변수」 표의 3곳                                                            |
+| Task 완료                    | `docs/ROADMAP.md`(✅ 표시·Phase 요약표 진행 수치), `tasks/XXX-*.md` 체크박스·테스트 결과 |
+| 요구사항 변경                | `docs/PRD.md` → `docs/ROADMAP.md` → `CLAUDE.md`(필요 시) → 이 문서              |
+| 기술 스택·명령어 변경        | `CLAUDE.md`, `README.md`, 이 문서                                                |
+
+## 워크플로우 (ROADMAP 기준)
+
+1. 작업 전 `docs/ROADMAP.md`에서 현재 Task와 선행 Task를 확인한다
+2. `tasks/XXX-description.md` 작업 파일을 명세로 따른다. 파일이 없으면 `docs/ROADMAP.md`의 해당 Task 항목으로 생성한다. 모든 구현 Task에 `## 테스트 체크리스트` 섹션을 포함한다
+3. Phase 2는 `src/lib/mock/` 더미 데이터를 사용하고, 데이터 접근은 `getProjects`/`getProjectById`/`getFeaturedProjects`와 **동일한 시그니처의 어댑터**로 감싼다 (Phase 3에서 import 교체만으로 전환)
+4. 구현 후 **Playwright MCP로 테스트**한다. 다른 수단으로 대체 금지. 결과를 작업 파일에 기록한다
+5. `npm run check-all` → `npm run build` 통과 확인
+6. 테스트 통과 후에만 ROADMAP에 ✅ 표시한다
+7. **Task 하나를 끝내면 중단하고 사용자의 다음 지시를 기다린다**. 다음 Task를 자동으로 시작하지 않는다
+8. 오픈 이슈(`ROADMAP.md`의 「결정 필요 항목」)가 걸린 Task는 시작 전에 사용자에게 결정을 요청한다
+
+## Git 규칙
+
+- 브랜치명: `feature/기능명`
+- 커밋 메시지: 한국어, 이모지+컨벤셔널 형식 (예: `✨ feat: 프로젝트 카드 컴포넌트 추가`)
+- **커밋 전 반드시 린트 실행** (`npm run lint`). Husky `pre-commit`이 `lint-staged`를 실행하며 `--no-verify` 사용 금지
+- 시크릿 파일(`.env.local`) 커밋 금지. `.env.local.example`만 커밋한다
+- 사용자가 요청할 때만 커밋·푸시한다
+
+## AI 결정 기준
+
+| 상황                               | 결정                                                             |
+| ---------------------------------- | ---------------------------------------------------------------- |
+| 상호작용 필요 여부 불명확          | Server Component로 작성, 필요한 하위 조각만 Client로 분리        |
+| 새 UI 필요                         | shadcn/ui 존재 여부 확인 → 있으면 사용, 없으면 Tailwind로 조립   |
+| 노션 필드 노출 여부 불명확         | 노출하지 않는다. `NOTION_PROPS` 추가 전 PRD 확인                 |
+| 필터 상태 저장                     | URL 쿼리 파라미터 사용 (클라이언트 전역 상태 금지)               |
+| 라이브러리 API 불확실              | `context7` MCP로 현재 문서 확인 후 작성                          |
+| 폼 필요                            | MVP 제외 기능. 필요 시 `docs/guides/forms-react-hook-form.md` 패턴 (RHF + Zod + Server Action, 서버 검증 필수) |
+| 기존 견적서 잔재 발견              | 재사용 금지. 삭제 대상이면 사용자에게 보고                       |
+
+## 금지 사항
+
+- 노션 비공개 필드(`비고`·`소스 위치`·`문서 위치`·`09 문서`·`마지막 동기화`) 노출
+- `process.env` 직접 접근, 클라이언트에서 `env` 사용
+- 페이지·컴포넌트에서 `notion` 직접 호출, 속성명 문자열 하드코딩
+- `components/ui/` 수동 수정
+- 인라인 스타일, 하드코딩 색상, 상대 경로 import
+- Pages Router, `params` 동기 접근
+- `app/admin`, `app/invoice`, `components/pdf`, `@react-pdf/renderer`, `jose` 등 견적서 코드·의존성 재도입
+- 테스트(Playwright MCP)·`check-all`·`build` 통과 전 Task 완료 처리
+- 요청 범위를 넘는 Task 자동 진행

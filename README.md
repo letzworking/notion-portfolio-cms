@@ -74,5 +74,4 @@ npm run build
 
 - [PRD 문서](./docs/PRD.md) - 상세 요구사항
 - [개발 로드맵](./docs/ROADMAP.md) - 개발 계획
-- [이전 견적서 시스템 문서](./docs/prd-archive/) - 보관용
 - [개발 가이드](./CLAUDE.md) - 개발 지침

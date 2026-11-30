@@ -2,7 +2,7 @@
 
 노션에서 편집한 AI 프로젝트가 별도 관리자 화면 없이 웹 포트폴리오(목록·필터·상세)에 자동 반영되는 시스템
 
-> 기준 문서: `docs/PRD.md` (v1.0, 2026-11-17). 이전 견적서 시스템 문서는 `docs/prd-archive/`에 보관합니다.
+> 기준 문서: `docs/PRD.md` (v1.0, 2026-11-17). 이전 견적서 시스템 문서는 git 이력에서 확인할 수 있습니다.
 > 개발 순서: **초기 설정(골격) → 공통 모듈/컴포넌트 → 핵심 기능 → 추가 기능 → 최적화 및 배포**
 
 ## 요약: 단계별 예상 소요 시간
@@ -109,7 +109,7 @@ AI 프로젝트 포트폴리오 CMS는 채용 담당자·클라이언트·동료
 - **Task 001: 견적서 코드 정리 및 프로젝트 초기화** ✅ - 완료
   - See: 커밋 이력 (starter-cleaner 초기화 작업, 작업 파일 없음)
   - ✅ `app/admin`·`app/(auth)`·`app/invoice`·`api/generate-pdf`·`components/invoice`·`components/pdf`·`lib/auth`·`middleware.ts` 제거
-  - ✅ `@react-pdf/renderer`·`jose` 의존성 및 관리자 환경변수 정리, 견적서 문서는 `docs/prd-archive/`로 이관
+  - ✅ `@react-pdf/renderer`·`jose` 의존성 및 관리자 환경변수 정리, 견적서 문서는 git 이력으로 이관 후 삭제
   - ✅ 공통 레이아웃(Header/Footer/Container), `next-themes` 다크모드 토글 유지
   - ✅ 홈(`/`)·`/projects` 플레이스홀더 페이지, 전역 `not-found.tsx` 구성
   - ✅ `npm run check-all`·`npm run build` 통과

@@ -283,9 +283,8 @@ Phase 6: 검토 및 최적화 (Sequential Thinking)
 
    ```
    app/
-   ├── (auth)/
    ├── (main)/
-   └── admin/
+   └── projects/
    ```
 
 2. **페이지 및 레이아웃 스캐폴딩**
@@ -1005,18 +1004,11 @@ app/
 │   │
 │   └── layout.tsx              # 메인 앱 레이아웃
 │
-├── admin/                      # 관리자 영역 (그룹 없음)
-│   ├── courses/
-│   │   ├── [id]/
-│   │   │   ├── edit/
-│   │   │   │   └── page.tsx
-│   │   │   └── page.tsx
-│   │   ├── new/
-│   │   │   └── page.tsx
-│   │   └── page.tsx
-│   ├── users/
-│   │   └── page.tsx
-│   └── layout.tsx              # 관리자 레이아웃
+├── projects/                   # 프로젝트 포트폴리오 영역 (그룹 없음)
+│   ├── [id]/
+│   │   └── page.tsx            # 프로젝트 상세
+│   ├── page.tsx                # 프로젝트 목록
+│   └── layout.tsx              # 프로젝트 레이아웃
 │
 ├── api/                        # API 라우트
 │   ├── auth/
