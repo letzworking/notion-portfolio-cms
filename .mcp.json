@@ -18,9 +18,11 @@
       "command": "npx",
       "args": ["shadcn@latest", "mcp"]
     },
-     "shrimp-task-manager": {
+    "shrimp-task-manager": {
       "command": "node",
-      "args": ["D:/01.Storage/001.Workspace/02.beta-space/mcp-shrimp-task-manager/dist/index.js"],
+      "args": [
+        "D:/01.Storage/001.Workspace/02.beta-space/mcp-shrimp-task-manager/dist/index.js"
+      ],
       "env": {
         "DATA_DIR": "D:/01.Storage/001.Workspace/02.beta-space/courses/cms-web/shrimp_data",
         "TEMPLATES_USE": "en",

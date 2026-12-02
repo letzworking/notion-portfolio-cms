@@ -2,7 +2,7 @@
 
 ## 프로젝트 개요
 
-- 노션 '개발 프로젝트' DB를 CMS로 사용하는 AI 프로젝트 포트폴리오 사이트 (상세: `docs/PRD.md`, 진행 계획: `docs/ROADMAP.md`)
+- 노션 포트폴리오 전용 DB('포트폴리오 프로젝트')를 CMS로 사용하는 AI 프로젝트 포트폴리오 사이트 (상세: `docs/PRD.md`, 진행 계획: `docs/ROADMAP.md`)
 - 스택: Next.js 15.5.3 (App Router + Turbopack), React 19.1.0, TypeScript 5, TailwindCSS v4, shadcn/ui (new-york), `@notionhq/client` v5
 - MVP 라우트: `/`, `/projects`, `/projects/[id]`, `/api/revalidate`(Task 017), `sitemap.ts`/`robots.ts`(Task 020)
 - MVP 제외: 관리자 화면·인증·방문 통계·다국어·문의 폼
@@ -18,19 +18,18 @@
 
 ## 디렉토리 규칙
 
-| 경로                          | 용도                                            |
-| ----------------------------- | ----------------------------------------------- |
-| `src/app/`                    | 라우트 파일만 (`page`/`layout`/`loading`/`error`/`not-found`/`route`) |
-| `src/components/ui/`          | shadcn/ui 생성물 — 직접 수정 금지               |
-| `src/components/layout/`      | Header, Footer, Container                       |
-| `src/components/providers/`   | Context 프로바이더 (`theme-provider`)           |
-| `src/components/project/`     | 프로젝트 카드·그리드·배지 (Task 005에서 생성)   |
-| `src/components/notion/`      | 노션 블록 렌더러 (Task 006에서 생성)            |
-| `src/lib/services/`           | 노션 조회 서비스 (`*.service.ts`)               |
-| `src/lib/utils/`              | 변환·파서 (`notion-parser.ts`)                  |
-| `src/lib/mock/`               | Phase 2 더미 데이터 (미생성, Phase 2 착수 시 생성) |
-| `src/types/`                  | 도메인 타입 (`project.ts`, `notion.ts`)         |
-| `tasks/`                      | Task 작업 파일 `XXX-description.md` (미생성, Task 착수 시 생성) |
+| 경로                        | 용도                                                                                      |
+| --------------------------- | ----------------------------------------------------------------------------------------- |
+| `src/app/`                  | 라우트 파일만 (`page`/`layout`/`loading`/`error`/`not-found`/`route`)                     |
+| `src/components/ui/`        | shadcn/ui 생성물 — 직접 수정 금지                                                         |
+| `src/components/layout/`    | Header, Footer, Container                                                                 |
+| `src/components/providers/` | Context 프로바이더 (`theme-provider`)                                                     |
+| `src/components/project/`   | 프로젝트 카드·그리드·배지 (Task 005에서 생성)                                             |
+| `src/components/notion/`    | 노션 블록 렌더러 (Task 006에서 생성)                                                      |
+| `src/lib/services/`         | 노션 조회 서비스 (`*.service.ts`)                                                         |
+| `src/lib/utils/`            | 변환·파서 (`notion-parser.ts`)                                                            |
+| `src/types/`                | 도메인 타입 (`project.ts`, `notion.ts`)                                                   |
+| `tasks/`                    | Task 작업 파일 `XXX-description.md`, 샘플 `000-sample.md` (미생성, Task 001 착수 시 생성) |
 
 - 새 파일은 위 표의 경로에만 생성한다
 - 파일명·폴더명은 kebab-case, 컴포넌트명은 PascalCase
@@ -51,12 +50,23 @@
 - Server Component가 기본. `useState`/`useEffect`/이벤트 핸들러가 필요한 최소 단위만 `'use client'`로 분리한다
 - `params`, `searchParams`는 `Promise` 타입으로 받아 `await` 한다 (`cookies()`, `headers()`도 동일)
 - `error.tsx`는 반드시 `'use client'`
+- 동적 id 상세 라우트(`projects/[id]`)에는 `loading.tsx`를 두지 않는다. 해당 라우트나 **상위 segment의 `loading.tsx`**가 있으면 스트리밍이 먼저 시작되어 `notFound()`가 HTTP 200(소프트 404)으로 응답된다. 존재 여부는 먼저 `await`로 확인하고, 느린 데이터는 페이지 안에서 `<Suspense>`로 감싼다. 목록 페이지와 `loading.tsx`는 `projects/(list)/` 라우트 그룹에 두어 `[id]`를 감싸지 않게 한다
+- **정적·ISR 페이지(홈, `projects/[id]`)의 본문 영역에는 `<Suspense>`를 쓰지 않는다**: 정적 HTML에 폴백(스켈레톤)이 보이고 실제 내용은 `<div hidden>`에 들어가 JS가 없는 크롤러에게 숨겨지며 id가 중복된다. 노션 조회 실패는 서버 컴포넌트에서 `try/catch`로 그 영역만 안내하고, Next 내부 제어 오류는 `isNextControlError`로 다시 던진다 (`featured-projects.tsx`, 상세 `ProjectBody`)
+- 라우트 세그먼트 설정(`revalidate`)은 정적 리터럴만 허용되므로 상수를 import할 수 없다. 값은 `export const revalidate = 300`으로 쓰고 `constants.ts`의 `REVALIDATE_SECONDS`와 함께 바꾼다
+- `next/image` 최적화는 `src/lib/image-hosts.ts`의 `OPTIMIZED_IMAGE_HOSTS`(next.config.ts remotePatterns와 공유)에 등록된 호스트만 가능하다. 새 이미지 호스트를 쓰려면 이 목록에 추가하고, 그 외 호스트는 `unoptimized`로 처리한다 (미등록 호스트를 최적화하면 렌더링 오류로 페이지가 깨진다)
+- 노션 호출은 `limitNotion`(동시 3개)을 거치고, 본문 블록 캐시는 `projects` + `project:{id}` 태그를 모두 갖는다
+- `error.tsx`의 "다시 시도"는 `reset()`만으로는 서버 컴포넌트 데이터를 다시 가져오지 않으므로 `router.refresh()`와 함께 호출한다 (`components/layout/error-state.tsx`)
+- 에러·404 화면은 `components/layout/page-state.tsx`·`error-state.tsx`를 재사용한다. 자체 `<main>`을 만들지 않는다(레이아웃이 이미 `main`을 제공)
 - 존재하지 않거나 비공개인 프로젝트는 `notFound()` 호출
 - Pages Router, `getServerSideProps`, `getStaticProps` 사용 금지
 
 ```tsx
 // ✅
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}) {
   const { id } = await params
   const project = await getProjectById(id)
   if (!project) notFound()
@@ -89,11 +99,11 @@ export default function Page({ params }: { params: { id: string } }) {}
 - 클라이언트 컴포넌트에서 `env` import 금지 (`NEXT_PUBLIC_` 외 노출 위험)
 - 변수 추가 시 아래 3곳을 함께 수정한다
 
-| 순서 | 파일                                               |
-| ---- | -------------------------------------------------- |
+| 순서 | 파일                                                    |
+| ---- | ------------------------------------------------------- |
 | 1    | `src/lib/env.ts` — `envSchema` + `envSchema.parse` 인자 |
-| 2    | `.env.local.example`                               |
-| 3    | `README.md` 환경변수 안내 (있는 경우)              |
+| 2    | `.env.local.example`                                    |
+| 3    | `README.md` 환경변수 안내 (있는 경우)                   |
 
 ## 스타일링
 
@@ -113,23 +123,23 @@ export default function Page({ params }: { params: { id: string } }) {}
 
 ## 파일 연동 규칙 (동시 수정 필수)
 
-| 변경 내용                    | 함께 수정할 파일                                                                 |
-| ---------------------------- | -------------------------------------------------------------------------------- |
-| 노션 속성 추가·변경          | `src/lib/constants.ts`(`NOTION_PROPS`) → `src/types/project.ts` → `src/lib/utils/notion-parser.ts` → (필터 대상이면) `project.service.ts` |
-| `ProjectStatus` 값 변경      | `src/types/project.ts`, `src/lib/constants.ts`(`PROJECT_STATUSES`), 상태 배지 컴포넌트 |
-| 새 라우트 추가               | `page.tsx` + `loading.tsx` + `error.tsx`, 상세 계열은 `not-found.tsx`, 공개 라우트는 `sitemap.ts`, 네비 대상이면 `components/layout/header.tsx` |
-| 캐시 주기·태그 변경          | `src/lib/constants.ts`, `src/app/api/revalidate/route.ts`                        |
-| 환경변수 추가                | 「환경변수」 표의 3곳                                                            |
-| Task 완료                    | `docs/ROADMAP.md`(✅ 표시·Phase 요약표 진행 수치), `tasks/XXX-*.md` 체크박스·테스트 결과 |
-| 요구사항 변경                | `docs/PRD.md` → `docs/ROADMAP.md` → `CLAUDE.md`(필요 시) → 이 문서              |
-| 기술 스택·명령어 변경        | `CLAUDE.md`, `README.md`, 이 문서                                                |
+| 변경 내용               | 함께 수정할 파일                                                                                                                                                                                                            |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 노션 속성 추가·변경     | `src/lib/constants.ts`(`NOTION_PROPS`) → `src/types/project.ts` → `src/lib/utils/notion-parser.ts` → (필터 대상이면) `project.service.ts`                                                                                   |
+| `ProjectStatus` 값 변경 | `src/types/project.ts`, `src/lib/constants.ts`(`PROJECT_STATUSES`), 상태 배지 컴포넌트                                                                                                                                      |
+| 새 라우트 추가          | `page.tsx` + `loading.tsx` + `error.tsx`, 상세 계열은 `not-found.tsx`(단, 동적 id 상세 라우트는 `loading.tsx`를 두지 않음 — Next.js 15 규칙 참고), 공개 라우트는 `sitemap.ts`, 네비 대상이면 `components/layout/header.tsx` |
+| 캐시 주기·태그 변경     | `src/lib/constants.ts`, `src/app/api/revalidate/route.ts`                                                                                                                                                                   |
+| 환경변수 추가           | 「환경변수」 표의 3곳                                                                                                                                                                                                       |
+| Task 완료               | `docs/ROADMAP.md`(✅ 표시·Phase 요약표 진행 수치), `tasks/XXX-*.md` 체크박스·테스트 결과                                                                                                                                    |
+| 요구사항 변경           | `docs/PRD.md` → `docs/ROADMAP.md` → `CLAUDE.md`(필요 시) → 이 문서                                                                                                                                                          |
+| 기술 스택·명령어 변경   | `CLAUDE.md`, `README.md`, 이 문서                                                                                                                                                                                           |
 
 ## 워크플로우 (ROADMAP 기준)
 
 1. 작업 전 `docs/ROADMAP.md`에서 현재 Task와 선행 Task를 확인한다
 2. `tasks/XXX-description.md` 작업 파일을 명세로 따른다. 파일이 없으면 `docs/ROADMAP.md`의 해당 Task 항목으로 생성한다. 모든 구현 Task에 `## 테스트 체크리스트` 섹션을 포함한다
-3. Phase 2는 `src/lib/mock/` 더미 데이터를 사용하고, 데이터 접근은 `getProjects`/`getProjectById`/`getFeaturedProjects`와 **동일한 시그니처의 어댑터**로 감싼다 (Phase 3에서 import 교체만으로 전환)
-4. 구현 후 **Playwright MCP로 테스트**한다. 다른 수단으로 대체 금지. 결과를 작업 파일에 기록한다
+3. 더미 데이터(`src/lib/mock`, `public/mock`)는 Task 015에서 제거했다. 페이지는 `project.service`만 사용한다
+4. 구현 후 **Playwright MCP로 테스트**한다. 다른 수단으로 대체 금지. 결과를 작업 파일에 기록한다. 예외: Task 001·002(골격·검증 Task)는 `check-all`·`build` 통과로 판정하고 Playwright 스모크는 Task 003에서 수행한다
 5. `npm run check-all` → `npm run build` 통과 확인
 6. 테스트 통과 후에만 ROADMAP에 ✅ 표시한다
 7. **Task 하나를 끝내면 중단하고 사용자의 다음 지시를 기다린다**. 다음 Task를 자동으로 시작하지 않는다
@@ -145,15 +155,15 @@ export default function Page({ params }: { params: { id: string } }) {}
 
 ## AI 결정 기준
 
-| 상황                               | 결정                                                             |
-| ---------------------------------- | ---------------------------------------------------------------- |
-| 상호작용 필요 여부 불명확          | Server Component로 작성, 필요한 하위 조각만 Client로 분리        |
-| 새 UI 필요                         | shadcn/ui 존재 여부 확인 → 있으면 사용, 없으면 Tailwind로 조립   |
-| 노션 필드 노출 여부 불명확         | 노출하지 않는다. `NOTION_PROPS` 추가 전 PRD 확인                 |
-| 필터 상태 저장                     | URL 쿼리 파라미터 사용 (클라이언트 전역 상태 금지)               |
-| 라이브러리 API 불확실              | `context7` MCP로 현재 문서 확인 후 작성                          |
-| 폼 필요                            | MVP 제외 기능. 필요 시 `docs/guides/forms-react-hook-form.md` 패턴 (RHF + Zod + Server Action, 서버 검증 필수) |
-| 기존 견적서 잔재 발견              | 재사용 금지. 삭제 대상이면 사용자에게 보고                       |
+| 상황                       | 결정                                                                                                           |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 상호작용 필요 여부 불명확  | Server Component로 작성, 필요한 하위 조각만 Client로 분리                                                      |
+| 새 UI 필요                 | shadcn/ui 존재 여부 확인 → 있으면 사용, 없으면 Tailwind로 조립                                                 |
+| 노션 필드 노출 여부 불명확 | 노출하지 않는다. `NOTION_PROPS` 추가 전 PRD 확인                                                               |
+| 필터 상태 저장             | URL 쿼리 파라미터 사용 (클라이언트 전역 상태 금지)                                                             |
+| 라이브러리 API 불확실      | `context7` MCP로 현재 문서 확인 후 작성                                                                        |
+| 폼 필요                    | MVP 제외 기능. 필요 시 `docs/guides/forms-react-hook-form.md` 패턴 (RHF + Zod + Server Action, 서버 검증 필수) |
+| 기존 견적서 잔재 발견      | 재사용 금지. 삭제 대상이면 사용자에게 보고                                                                     |
 
 ## 금지 사항
 
