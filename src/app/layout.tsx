@@ -5,6 +5,8 @@ import { Footer } from '@/components/layout/footer'
 import { Header } from '@/components/layout/header'
 import { ThemeProvider } from '@/components/providers/theme-provider'
 import { Toaster } from '@/components/ui/sonner'
+import { SITE_CONFIG } from '@/lib/site-config'
+import { getBaseUrl } from '@/lib/site-url'
 
 // 한글 폰트 최적화: Noto Sans KR (Google Fonts)
 const notoSansKR = Noto_Sans_KR({
@@ -21,16 +23,29 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 })
 
+const SITE_DESCRIPTION = SITE_CONFIG.siteDescription
+
 export const metadata: Metadata = {
   title: {
-    default: 'AI 프로젝트 포트폴리오',
-    template: '%s | AI 프로젝트 포트폴리오',
+    default: SITE_CONFIG.siteName,
+    template: `%s | ${SITE_CONFIG.siteName}`,
   },
-  description:
-    '노션에서 관리하는 AI 프로젝트 포트폴리오 - 프로젝트 목록, 기술 스택, 상세 내용을 확인하세요.',
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000'
-  ),
+  description: SITE_DESCRIPTION,
+  // 기준 URL은 site-url.ts로 일원화 (env.ts는 노션 키에 의존하므로 import하지 않는다)
+  metadataBase: new URL(getBaseUrl()),
+  // 소유자 이름은 자리표시 값이므로 메타에는 siteName만 쓴다
+  openGraph: {
+    title: SITE_CONFIG.siteName,
+    description: SITE_DESCRIPTION,
+    siteName: SITE_CONFIG.siteName,
+    locale: 'ko_KR',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: SITE_CONFIG.siteName,
+    description: SITE_DESCRIPTION,
+  },
 }
 
 export default function RootLayout({

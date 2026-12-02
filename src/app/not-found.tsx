@@ -1,7 +1,11 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { FolderKanban, Home } from 'lucide-react'
 import { PageState } from '@/components/layout/page-state'
 import { Button } from '@/components/ui/button'
+
+/** 404 메타데이터 (Next가 noindex를 함께 출력한다) */
+export const metadata: Metadata = { title: '페이지를 찾을 수 없습니다' }
 
 /**
  * 전역 404 - 존재하지 않는 경로 접근 또는 notFound() 호출 시 표시

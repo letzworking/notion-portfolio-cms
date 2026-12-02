@@ -30,3 +30,27 @@ export function isOptimizedImageUrl(url: string): boolean {
     return false
   }
 }
+
+/** 노션이 발급하는 임시 파일 호스트 (약 1시간 뒤 만료되는 서명 URL) */
+const NOTION_FILE_HOSTS: readonly string[] = [
+  'prod-files-secure.s3.us-west-2.amazonaws.com',
+  's3.us-west-2.amazonaws.com',
+  'file.notion.so',
+  'www.notion.so',
+]
+
+/**
+ * 노션이 발급한 만료성 파일 URL인지 확인
+ * 호스트가 노션 파일 호스트이거나, S3 서명 파라미터(`X-Amz-Signature`)가 붙어 있으면 만료되는 주소로 본다.
+ * 해석할 수 없는 값도 안전하게 true로 취급한다 (OG 이미지로 쓰지 않기 위함).
+ * @param url - 이미지 주소
+ */
+export function isNotionFileUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url)
+    if (NOTION_FILE_HOSTS.includes(parsed.hostname)) return true
+    return parsed.searchParams.has('X-Amz-Signature')
+  } catch {
+    return true
+  }
+}

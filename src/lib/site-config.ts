@@ -8,6 +8,9 @@
 export const SITE_CONFIG = {
   /** 사이트 이름 */
   siteName: 'AI 프로젝트 포트폴리오',
+  /** 사이트 기본 설명 (메타 description 기본값) */
+  siteDescription:
+    '노션에서 관리하는 AI 프로젝트 포트폴리오 - 프로젝트 목록, 기술 스택, 상세 내용을 확인하세요.',
   owner: {
     /** 표시 이름 */
     name: '홍길동',

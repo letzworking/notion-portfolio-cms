@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ExternalLink, ImageOff } from 'lucide-react'
@@ -20,7 +21,13 @@ import {
   getProjectById,
   getProjects,
 } from '@/lib/services/project.service'
+import { SITE_CONFIG } from '@/lib/site-config'
 import { isNextControlError } from '@/lib/utils/next-errors'
+import {
+  buildDescription,
+  buildPageMetadata,
+  pickOgImageUrl,
+} from '@/lib/utils/seo'
 import { isSafeHref } from '@/lib/utils/safe-url'
 import type { AdjacentProjects } from '@/lib/utils/adjacent'
 import type { Block } from '@/types/block'
@@ -47,6 +54,40 @@ export async function generateStaticParams() {
   } catch {
     return []
   }
+}
+
+/**
+ * 상세 메타데이터 (공개 허용 필드: 제목·요약·핵심 성과·수정일만 사용)
+ * 비공개·미존재 id는 프로젝트 정보 없이 noindex만 반환한다 (페이지 본문은 notFound()로 404).
+ * 대표 이미지는 만료되지 않는 외부 URL일 때만 OG 이미지로 쓰고, 그 외에는 기본 OG 이미지(파일 규칙)가 적용된다.
+ */
+export async function generateMetadata({
+  params,
+}: ProjectDetailPageProps): Promise<Metadata> {
+  const { id } = await params
+  let project
+  try {
+    project = await getProjectById(id)
+  } catch {
+    // 노션 조회 실패 시 페이지 본문과 같은 오류 경로에 맡기고 메타는 기본값을 쓴다
+    return {}
+  }
+  if (!project) {
+    return { title: '프로젝트를 찾을 수 없습니다', robots: { index: false } }
+  }
+
+  const ogImageUrl = pickOgImageUrl(project.coverImageUrl)
+  return buildPageMetadata({
+    title: project.title,
+    description: buildDescription(project, SITE_CONFIG.siteDescription),
+    path: `/projects/${encodeURIComponent(project.id)}`,
+    siteName: SITE_CONFIG.siteName,
+    type: 'article',
+    modifiedTime: project.updatedAt,
+    image: ogImageUrl
+      ? { url: ogImageUrl, alt: `${project.title} 대표 이미지` }
+      : undefined,
+  })
 }
 
 /**

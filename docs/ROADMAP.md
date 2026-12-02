@@ -15,8 +15,8 @@
 | Phase 2  | 공통 모듈/컴포넌트    | 005 ~ 009     | 5~7일                    | 완료 ✅ (5/5)                |
 | Phase 3  | 핵심 기능 개발        | 010 ~ 015     | 7~9일                    | 완료 ✅ (6/6)                |
 | Phase 4  | 추가 기능 개발        | 016 ~ 019     | 4~5일                    | 완료 ✅ (4/4)                |
-| Phase 5  | 최적화 및 배포        | 020 ~ 023     | 4~6일                    | 대기                         |
-| **합계** | **5단계 · 23개 Task** | **001 ~ 023** | **22~30일 (약 4.5~6주)** | **완료 19 / 23 (Task 기준)** |
+| Phase 5  | 최적화 및 배포        | 020 ~ 023     | 4~6일                    | 진행 중 (1/4)                |
+| **합계** | **5단계 · 23개 Task** | **001 ~ 023** | **22~30일 (약 4.5~6주)** | **완료 20 / 23 (Task 기준)** |
 
 ## 개요
 
@@ -358,13 +358,14 @@ AI 프로젝트 포트폴리오 CMS는 채용 담당자·클라이언트·동료
 
 **예상 소요 시간**: 4~6일
 
-- **Task 020: SEO 및 OG 메타 구현 (F013)** (예상 1일)
+- **Task 020: SEO 및 OG 메타 구현 (F013)** ✅ - 완료 (예상 1일)
   - 루트 `metadata`(`metadataBase` = `NEXT_PUBLIC_BASE_URL`, 기본 title 템플릿·description)
   - `/projects/[id]` `generateMetadata`: 프로젝트명·요약 기반 title/description, `대표 이미지` 또는 기본 OG 이미지
   - `sitemap.ts`: 홈·목록·공개 프로젝트 상세 URL(`lastModified` = `updatedAt`), `robots.ts`: `/api/` 차단 + sitemap 경로
   - 기본 OG 이미지(`opengraph-image`) 생성
   - **테스트 (Playwright MCP)**: 각 페이지 `<title>`·`meta[name=description]`·`og:*` 태그 값 검증, `/sitemap.xml`에 공개 프로젝트만 포함되고 비공개 id 미포함, `/robots.txt` 내용 확인, 요약이 빈 프로젝트의 description 대체값 확인
   - 완료 조건: 위 테스트 통과 + 공통 완료 조건 충족
+  - 결과: `tasks/020-seo-og-meta.md` 참고. 홈·목록·상세·404 메타, 기본 OG 이미지(Noto Sans KR 서브셋, 실패 시 영문 대체), sitemap(5분 재검증·노션 장애 폴백)·robots(프리뷰 전체 차단) 구현, 프로덕션 빌드 Playwright 검증 통과. 발견·수정: 페이지가 `openGraph`를 지정하면 기본 OG 이미지가 병합되지 않아 명시 지정. 노션 변경이 필요한 항목은 순수 함수·`tag: projects` 재검증으로 대체
 
 - **Task 021: 접근성·반응형·다크모드 품질 점검 (F012, F015)** (예상 1일)
   - 시맨틱 랜드마크(`header`/`main`/`nav`/`footer`), 제목 계층, 건너뛰기 링크, 포커스 링 일관성

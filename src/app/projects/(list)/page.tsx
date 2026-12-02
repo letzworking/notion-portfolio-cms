@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { Container } from '@/components/layout/container'
@@ -14,6 +15,17 @@ import {
   type RawSearchParams,
 } from '@/lib/filters'
 import { getProjects } from '@/lib/services/project.service'
+import { SITE_CONFIG } from '@/lib/site-config'
+import { buildPageMetadata } from '@/lib/utils/seo'
+
+/** 목록 메타데이터: 필터 쿼리가 붙어도 canonical은 `/projects`로 고정해 중복 색인을 막는다 */
+export const metadata: Metadata = buildPageMetadata({
+  title: '프로젝트',
+  description:
+    '진행 상태와 개발언어, 키워드로 AI 프로젝트를 찾아보세요. 노션에서 관리하는 공개 프로젝트 목록입니다.',
+  path: '/projects',
+  siteName: SITE_CONFIG.siteName,
+})
 
 interface ProjectsPageProps {
   searchParams: Promise<RawSearchParams>

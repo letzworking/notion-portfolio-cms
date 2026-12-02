@@ -1,9 +1,11 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowRight, ExternalLink, Mail } from 'lucide-react'
 import { FeaturedProjects } from '@/components/project/featured-projects'
 import { Button } from '@/components/ui/button'
 import { Container } from '@/components/layout/container'
 import { SITE_CONFIG } from '@/lib/site-config'
+import { buildPageMetadata } from '@/lib/utils/seo'
 
 /**
  * ISR 재검증 주기(초)
@@ -11,6 +13,14 @@ import { SITE_CONFIG } from '@/lib/site-config'
  * 값을 바꿀 때는 `src/lib/constants.ts`의 `REVALIDATE_SECONDS`와 함께 수정한다.
  */
 export const revalidate = 300
+
+/** 홈 메타데이터: 제목은 루트 기본값(사이트 이름), canonical은 `/` */
+export const metadata: Metadata = buildPageMetadata({
+  title: SITE_CONFIG.siteName,
+  description: SITE_CONFIG.siteDescription,
+  path: '/',
+  siteName: SITE_CONFIG.siteName,
+})
 
 /**
  * 홈 - F005: 히어로(소유자 소개) + 대표 프로젝트 + 목록 CTA
