@@ -1,28 +1,15 @@
 import type { Metadata } from 'next'
-import { Geist_Mono, Noto_Sans_KR } from 'next/font/google'
 import './globals.css'
 import { Footer } from '@/components/layout/footer'
 import { Header } from '@/components/layout/header'
 import { SkipLink } from '@/components/layout/skip-link'
 import { ThemeProvider } from '@/components/providers/theme-provider'
-import { Toaster } from '@/components/ui/sonner'
 import { SITE_CONFIG } from '@/lib/site-config'
 import { getBaseUrl } from '@/lib/site-url'
 
-// 한글 폰트 최적화: Noto Sans KR (Google Fonts)
-const notoSansKR = Noto_Sans_KR({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-noto-sans-kr',
-  preload: true,
-  fallback: ['system-ui', 'sans-serif'],
-  weight: ['400', '500', '700'],
-})
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-})
+// 폰트: next/font를 쓰지 않는다 (Task 022).
+// 이전에 로드하던 Noto Sans KR·Geist Mono는 `--font-sans`/`--font-mono`(globals.css)가 참조하지 않아
+// 화면에 적용되지 않으면서 @font-face CSS(gzip 약 76 kB, 렌더 차단)와 preload 2건만 추가하고 있었다.
 
 const SITE_DESCRIPTION = SITE_CONFIG.siteDescription
 
@@ -55,8 +42,8 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="ko" suppressHydrationWarning className={notoSansKR.variable}>
-      <body className={`${geistMono.variable} font-sans antialiased`}>
+    <html lang="ko" suppressHydrationWarning>
+      <body className="font-sans antialiased">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -76,7 +63,6 @@ export default function RootLayout({
             </main>
             <Footer />
           </div>
-          <Toaster />
         </ThemeProvider>
       </body>
     </html>

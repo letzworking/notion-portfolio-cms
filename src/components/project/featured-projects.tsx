@@ -54,7 +54,7 @@ export async function FeaturedProjects() {
             href="/projects"
             className="focus-visible:ring-ring -my-2 rounded-sm py-2 text-sm font-medium underline underline-offset-4 outline-none focus-visible:ring-2"
           >
-            전체 보기
+            프로젝트 전체 보기
           </Link>
         )}
       </div>
