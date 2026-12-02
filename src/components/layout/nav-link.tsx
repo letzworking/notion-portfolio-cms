@@ -23,7 +23,7 @@ export function NavLink({ href, children }: NavLinkProps) {
       href={href}
       aria-current={isActive ? 'page' : undefined}
       className={cn(
-        'hover:text-foreground text-sm transition-colors',
+        'hover:text-foreground focus-visible:ring-ring inline-flex min-h-9 items-center rounded-sm px-2 text-sm transition-colors outline-none focus-visible:ring-2',
         isActive ? 'text-foreground font-medium' : 'text-muted-foreground'
       )}
     >

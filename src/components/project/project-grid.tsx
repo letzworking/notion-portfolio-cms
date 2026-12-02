@@ -38,7 +38,7 @@ export function ProjectGrid({
   return (
     <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {projects.map((project, index) => (
-        <li key={project.id}>
+        <li key={project.id} className="min-w-0">
           <ProjectCard
             project={project}
             headingLevel={headingLevel}

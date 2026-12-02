@@ -3,6 +3,7 @@ import { Geist_Mono, Noto_Sans_KR } from 'next/font/google'
 import './globals.css'
 import { Footer } from '@/components/layout/footer'
 import { Header } from '@/components/layout/header'
+import { SkipLink } from '@/components/layout/skip-link'
 import { ThemeProvider } from '@/components/providers/theme-provider'
 import { Toaster } from '@/components/ui/sonner'
 import { SITE_CONFIG } from '@/lib/site-config'
@@ -62,9 +63,17 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
+          <SkipLink />
           <div className="flex min-h-screen flex-col">
             <Header />
-            <main className="flex-1">{children}</main>
+            {/* 건너뛰기 링크의 이동 대상 (tabIndex=-1은 포커스 이동용이라 포커스 링을 숨긴다) */}
+            <main
+              id="main-content"
+              tabIndex={-1}
+              className="flex-1 outline-none"
+            >
+              {children}
+            </main>
             <Footer />
           </div>
           <Toaster />

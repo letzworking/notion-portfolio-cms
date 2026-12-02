@@ -7,10 +7,13 @@ export function Header() {
   return (
     <header className="border-b">
       <div className="container mx-auto flex h-14 items-center justify-between px-4">
-        <Link href="/" className="font-semibold">
+        <Link
+          href="/"
+          className="focus-visible:ring-ring -mx-1 rounded-sm px-1 py-2 font-semibold outline-none focus-visible:ring-2"
+        >
           AI 프로젝트 포트폴리오
         </Link>
-        <nav className="flex items-center gap-4">
+        <nav aria-label="주 메뉴" className="flex items-center gap-2">
           <NavLink href="/">홈</NavLink>
           <NavLink href="/projects">프로젝트</NavLink>
           <ThemeToggle />

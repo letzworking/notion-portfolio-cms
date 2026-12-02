@@ -37,6 +37,8 @@ interface NotionBlocksProps {
   /**
    * 제목 태그 수준 오프셋 (기본 0: 노션 H1→h1)
    * 페이지에 이미 h1(프로젝트명)이 있으면 1로 지정해 H1→h2, H2→h3, H3→h4로 렌더링한다.
+   * 이때 본문에서 가장 높은 제목 수준이 H2 이하(예: 노션 H2부터 시작)여도 h1 바로 아래 h2부터
+   * 시작하도록 단계를 당겨 제목 단계 건너뜀을 막는다 (시각 스타일은 원래 노션 수준 기준).
    */
   headingOffset?: number
 }
@@ -47,10 +49,17 @@ interface NotionBlocksProps {
  * @param headingOffset - 제목 태그 수준 오프셋
  */
 export function NotionBlocks({ blocks, headingOffset = 0 }: NotionBlocksProps) {
+  // 최상위 제목 중 가장 높은 수준을 기준으로 삼아 첫 제목이 h(offset+1)이 되게 한다
+  const topLevels = blocks.flatMap(block =>
+    block.type === 'heading' ? [block.level] : []
+  )
+  const shift =
+    headingOffset > 0 && topLevels.length > 0 ? Math.min(...topLevels) - 1 : 0
+
   return (
     <RenderBlocks
       blocks={blocks}
-      headingOffset={headingOffset}
+      headingOffset={headingOffset - shift}
       depth={0}
       listDepth={0}
     />
@@ -127,7 +136,7 @@ interface BlockViewProps {
 function BlockView({ block, headingOffset, depth, listDepth }: BlockViewProps) {
   switch (block.type) {
     case 'heading': {
-      const index = Math.min(block.level - 1 + headingOffset, 5)
+      const index = Math.max(0, Math.min(block.level - 1 + headingOffset, 5))
       const Tag = HEADING_TAGS[index]
       return (
         <Tag

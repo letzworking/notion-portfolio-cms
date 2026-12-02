@@ -28,6 +28,7 @@ function renderSegment(segment: RichTextSegment, key: number) {
         className="decoration-primary focus-visible:ring-ring rounded-sm font-medium underline underline-offset-4 outline-none hover:decoration-2 focus-visible:ring-2"
       >
         {node}
+        <span className="sr-only">(새 탭에서 열림)</span>
       </a>
     )
   }

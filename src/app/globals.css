@@ -94,8 +94,10 @@
   --accent-foreground: oklch(0.3902 0.0271 181.8061);
   --destructive: oklch(0.6883 0.1457 156.766);
   --border: oklch(0.8675 0.0348 196.5269);
-  --input: oklch(0.8675 0.0348 196.5269);
-  --ring: oklch(0.6686 0.0848 181.3539);
+  /* 입력·선택 컨트롤 경계 비텍스트 대비 3:1(WCAG 1.4.11) 확보를 위해 명도를 0.8675 → 0.6으로 낮춤 */
+  --input: oklch(0.6 0.03 190);
+  /* 포커스 링 비텍스트 대비 3:1(WCAG 1.4.11) 확보를 위해 명도를 0.6686 → 0.5로 낮춤 */
+  --ring: oklch(0.5 0.0848 181.3539);
   --chart-1: oklch(0.6686 0.0848 181.3539);
   --chart-2: oklch(0.5974 0.0685 184.0614);
   --chart-3: oklch(0.515 0.061 186.562);
@@ -166,7 +168,8 @@
   --accent-foreground: oklch(0.9283 0.0212 196.794);
   --destructive: oklch(0.6883 0.1457 156.766);
   --border: oklch(0.3931 0.0226 179.1039);
-  --input: oklch(0.3931 0.0226 179.1039);
+  /* 다크: 컨트롤 경계 비텍스트 대비 3:1 확보를 위해 명도를 0.3931 → 0.62로 높임 */
+  --input: oklch(0.62 0.03 180);
   --ring: oklch(0.7614 0.0675 182.4939);
   --chart-1: oklch(0.7614 0.0675 182.4939);
   --chart-2: oklch(0.7179 0.0716 181.7542);
@@ -228,5 +231,35 @@
   body {
     @apply bg-background text-foreground;
     letter-spacing: var(--tracking-normal);
+  }
+}
+
+/*
+ * 키보드 포커스 표시 보강 (WCAG 2.4.7 / 1.4.11)
+ * shadcn 컴포넌트의 `ring-ring/50`(반투명 링)은 배경 대비가 3:1에 못 미치므로
+ * 상호작용 요소에는 불투명 윤곽선을 함께 그린다. 레이어 밖 규칙이라 `outline-none` 유틸리티보다 우선한다.
+ */
+:is(
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [tabindex]:not([tabindex='-1'])
+):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* 모션 감소 설정 사용자에게는 전환·애니메이션·부드러운 스크롤을 끈다 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

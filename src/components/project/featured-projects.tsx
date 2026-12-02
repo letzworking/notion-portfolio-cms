@@ -34,7 +34,7 @@ export async function FeaturedProjects() {
           </p>
           <Link
             href="/projects"
-            className="focus-visible:ring-ring rounded-sm text-sm font-medium underline underline-offset-4 outline-none focus-visible:ring-2"
+            className="focus-visible:ring-ring -my-2 rounded-sm py-2 text-sm font-medium underline underline-offset-4 outline-none focus-visible:ring-2"
           >
             프로젝트 목록 보기
           </Link>
@@ -52,7 +52,7 @@ export async function FeaturedProjects() {
         {featured.length > 0 && (
           <Link
             href="/projects"
-            className="focus-visible:ring-ring rounded-sm text-sm font-medium underline underline-offset-4 outline-none focus-visible:ring-2"
+            className="focus-visible:ring-ring -my-2 rounded-sm py-2 text-sm font-medium underline underline-offset-4 outline-none focus-visible:ring-2"
           >
             전체 보기
           </Link>

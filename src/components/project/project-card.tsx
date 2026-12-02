@@ -85,13 +85,13 @@ export function ProjectCard({
 
           <Heading
             id={titleId}
-            className="line-clamp-2 text-lg leading-snug font-semibold"
+            className="line-clamp-2 text-lg leading-snug font-semibold break-words"
           >
             {project.title}
           </Heading>
 
           {project.summary ? (
-            <p className="text-muted-foreground line-clamp-2 text-sm">
+            <p className="text-muted-foreground line-clamp-2 text-sm break-words">
               {project.summary}
             </p>
           ) : (
