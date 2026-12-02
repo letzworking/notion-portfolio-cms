@@ -5,7 +5,7 @@
 
 import type { ProjectStatus } from '@/types/project'
 
-/** 노션 '개발 프로젝트' DB 속성명 (공개 허용 필드만 정의 = 화이트리스트) */
+/** 노션 '포트폴리오 프로젝트' DB 속성명 (공개 허용 필드만 정의 = 화이트리스트) */
 export const NOTION_PROPS = {
   TITLE: '프로젝트명',
   SUMMARY: '내용',
@@ -34,13 +34,60 @@ export const PROJECT_STATUSES: readonly ProjectStatus[] = [
   '중단',
 ]
 
+/** 홈에 표시할 대표 프로젝트 최대 건수 */
+export const FEATURED_PROJECT_LIMIT = 6
+
+/** 키워드 검색 최대 길이 (글자 수) */
+export const MAX_KEYWORD_LENGTH = 50
+
+/** 키워드 입력 후 URL에 반영하기까지의 디바운스 시간 (ms) */
+export const KEYWORD_DEBOUNCE_MS = 300
+
 /** 캐시 재검증 주기(초) */
 export const REVALIDATE_SECONDS = 300
 
-/** 캐시 태그 */
+/** 온디맨드 재검증 API의 시크릿 헤더 이름 (쿼리 문자열로는 받지 않는다) */
+export const REVALIDATE_HEADER = 'x-revalidate-secret'
+
+/** 재검증 요청 본문 최대 크기 (바이트) */
+export const REVALIDATE_MAX_BODY_BYTES = 1024
+
+/**
+ * 재검증 API rate limit
+ * - 클라이언트별 상한: 분당 10회
+ * - 전역 상한: `x-forwarded-for` 위조로 클라이언트별 제한을 우회하는 것을 막는 안전망
+ * 인메모리 방식이라 서버리스에서는 인스턴스마다 따로 센다.
+ */
+export const REVALIDATE_RATE_LIMIT = {
+  limit: 10,
+  windowMs: 60_000,
+  globalLimit: 60,
+} as const
+
+/**
+ * 캐시 태그 (온디맨드 재검증 단위)
+ * - PROJECTS: 프로젝트 목록 (DB 속성 변경)
+ * - project(id): 특정 프로젝트의 본문 블록 (노션 페이지 본문 변경)
+ */
 export const CACHE_TAGS = {
   PROJECTS: 'projects',
+  project: (id: string) => `project:${id}`,
 } as const
+
+/** 캐시 키 구분자 (unstable_cache keyParts) */
+export const CACHE_KEYS = {
+  PROJECTS: 'projects',
+  BLOCKS: 'project-blocks',
+} as const
+
+/** 본문 블록 재귀 조회의 최대 깊이 (표 행·중첩 목록 등, 초과하면 그 아래는 생략) */
+export const MAX_BLOCK_DEPTH = 5
+
+/** 프로젝트 하나당 조회할 본문 블록의 최대 개수 (초과분은 생략, 노션 호출 폭주 방지) */
+export const MAX_BLOCK_COUNT = 1000
+
+/** 노션 API 동시 호출 상한 (노션 평균 3 req/s 제한 대응) */
+export const NOTION_MAX_CONCURRENCY = 3
 
 /** 에러 메시지 상수 */
 export const ERROR_MESSAGES = {

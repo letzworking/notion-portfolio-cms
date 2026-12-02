@@ -1,0 +1,77 @@
+import { Suspense } from 'react'
+import Link from 'next/link'
+import { Container } from '@/components/layout/container'
+import { FilterBar } from '@/components/project/filter-bar'
+import { ProjectGrid } from '@/components/project/project-grid'
+import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
+import {
+  extractLanguageOptions,
+  filterProjects,
+  hasActiveFilters,
+  parseFilterParams,
+  sortProjects,
+  type RawSearchParams,
+} from '@/lib/filters'
+import { getProjects } from '@/lib/services/project.service'
+
+interface ProjectsPageProps {
+  searchParams: Promise<RawSearchParams>
+}
+
+/**
+ * 프로젝트 목록 - F002, F003
+ * URL 쿼리(`?status=&lang=&q=`)로 필터링한다. 데이터 조회는 캐시되므로 필터링만 요청마다 수행한다.
+ */
+export default async function ProjectsPage({
+  searchParams,
+}: ProjectsPageProps) {
+  const projects = await getProjects()
+  // 선택지는 필터 적용 전 전체 공개 프로젝트에서 추출하고, URL의 lang 검증도 같은 목록을 쓴다
+  const languageOptions = extractLanguageOptions(projects)
+  const filters = parseFilterParams(await searchParams, languageOptions)
+  const results = sortProjects(filterProjects(projects, filters))
+  const filtered = hasActiveFilters(filters)
+
+  return (
+    <Container className="py-12">
+      <h1 className="text-3xl font-bold">프로젝트</h1>
+      <p className="text-muted-foreground mt-2">
+        진행 상태와 개발언어, 키워드로 프로젝트를 찾아보세요.
+      </p>
+
+      <div className="mt-8">
+        {/* FilterBar는 useSearchParams를 쓰므로 Suspense로 감싼다 */}
+        <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl" />}>
+          <FilterBar languageOptions={languageOptions} />
+        </Suspense>
+      </div>
+
+      <p aria-live="polite" className="text-muted-foreground mt-6 mb-4 text-sm">
+        {filtered
+          ? `조건에 맞는 프로젝트 ${results.length}건`
+          : `전체 프로젝트 ${results.length}건`}
+      </p>
+
+      <ProjectGrid
+        projects={results}
+        headingLevel={2}
+        emptyTitle={
+          filtered
+            ? '조건에 맞는 프로젝트가 없습니다'
+            : '아직 공개된 프로젝트가 없습니다'
+        }
+        emptyDescription={
+          filtered ? '필터를 바꾸거나 초기화해 보세요.' : undefined
+        }
+        emptyAction={
+          filtered ? (
+            <Button asChild variant="outline">
+              <Link href="/projects">필터 초기화</Link>
+            </Button>
+          ) : undefined
+        }
+      />
+    </Container>
+  )
+}

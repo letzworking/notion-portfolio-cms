@@ -22,7 +22,11 @@ const envSchema = z.object({
     .min(1, 'NOTION_DATABASE_ID는 필수입니다')
     .length(32, 'NOTION_DATABASE_ID는 32자여야 합니다'),
   // 온디맨드 재검증 API 보호 토큰
-  REVALIDATE_SECRET: z.string().min(16).optional(),
+  // 빈 문자열은 '미설정'으로 취급한다 (미설정이면 재검증 API는 모든 요청을 401로 거절)
+  REVALIDATE_SECRET: z.preprocess(
+    value => (value === '' ? undefined : value),
+    z.string().min(16).optional()
+  ),
 })
 
 export const env = envSchema.parse({

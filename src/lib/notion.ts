@@ -1,19 +1,23 @@
 import { Client } from '@notionhq/client'
 import { env } from './env'
 import { logger } from './logger'
+import { NOTION_MAX_CONCURRENCY } from '@/lib/constants'
+import { createLimiter } from '@/lib/utils/concurrency'
+import { toError } from '@/lib/utils/to-error'
 
 export const notion = new Client({
   auth: env.NOTION_API_KEY,
   notionVersion: '2025-09-03',
 })
 
+/** 노션 API 호출 동시성 제한기 (모든 노션 호출은 이것을 거친다) */
+export const limitNotion = createLimiter(NOTION_MAX_CONCURRENCY)
+
 export async function getNotionPage(pageId: string) {
   try {
-    return await notion.pages.retrieve({ page_id: pageId })
+    return await limitNotion(() => notion.pages.retrieve({ page_id: pageId }))
   } catch (error) {
-    logger.error('Notion API 오류', {
-      pageId,
-    })
+    logger.error('Notion API 오류', { pageId }, toError(error))
     throw error
   }
 }
@@ -31,9 +35,9 @@ export async function getDataSourceId(): Promise<string> {
   }
 
   try {
-    const response = await notion.databases.retrieve({
-      database_id: env.NOTION_DATABASE_ID,
-    })
+    const response = await limitNotion(() =>
+      notion.databases.retrieve({ database_id: env.NOTION_DATABASE_ID })
+    )
 
     // v5에서 database는 data_sources 배열을 반환
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -52,10 +56,7 @@ export async function getDataSourceId(): Promise<string> {
 
     return dataSourceId
   } catch (error) {
-    logger.error('Data Source ID 조회 실패', {
-      databaseId: env.NOTION_DATABASE_ID,
-      error,
-    })
+    logger.error('Data Source ID 조회 실패', undefined, toError(error))
     throw error
   }
 }

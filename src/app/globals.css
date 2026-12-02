@@ -66,6 +66,12 @@
   --shadow-opacity: var(--shadow-opacity);
   --color-shadow-color: var(--shadow-color);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-status-in-progress: var(--status-in-progress);
+  --color-status-done: var(--status-done);
+  --color-status-operating: var(--status-operating);
+  --color-status-reviewing: var(--status-reviewing);
+  --color-status-on-hold: var(--status-on-hold);
+  --color-status-stopped: var(--status-stopped);
 }
 
 :root {
@@ -76,12 +82,14 @@
   --card-foreground: oklch(0.3902 0.0271 181.8061);
   --popover: oklch(0.9926 0.0105 196.9867);
   --popover-foreground: oklch(0.3902 0.0271 181.8061);
-  --primary: oklch(0.6686 0.0848 181.3539);
+  /* 기본 버튼(흰 글자) 명도 대비 AA(4.5:1) 확보를 위해 명도를 0.6686 → 0.5로 낮춤 */
+  --primary: oklch(0.5 0.0848 181.3539);
   --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.8903 0.0326 196.5798);
   --secondary-foreground: oklch(0.4502 0.0354 182.7946);
   --muted: oklch(0.9283 0.0212 196.794);
-  --muted-foreground: oklch(0.5591 0.0444 186.0274);
+  /* 보조 텍스트 명도 대비 AA(4.5:1) 확보를 위해 명도를 0.5591 → 0.44로 낮춤 (카드·본문·muted 배경 위 모두 4.5 이상) */
+  --muted-foreground: oklch(0.44 0.0444 186.0274);
   --accent: oklch(0.8358 0.0422 200.1437);
   --accent-foreground: oklch(0.3902 0.0271 181.8061);
   --destructive: oklch(0.6883 0.1457 156.766);
@@ -102,6 +110,13 @@
   --sidebar-border: oklch(0.8675 0.0348 196.5269);
   --sidebar-ring: oklch(0.6686 0.0848 181.3539);
   --destructive-foreground: oklch(1 0 0);
+  /* 진행 상태 배지 색상 (라이트: 어두운 글자색, 배경은 12% 투명도로 사용) */
+  --status-in-progress: oklch(0.45 0.16 255);
+  --status-done: oklch(0.43 0.12 155);
+  --status-operating: oklch(0.45 0.16 300);
+  --status-reviewing: oklch(0.46 0.1 70);
+  --status-on-hold: oklch(0.45 0.02 200);
+  --status-stopped: oklch(0.47 0.16 30);
   --font-sans: Libre Baskerville, serif;
   --font-serif: Lora, serif;
   --font-mono: IBM Plex Mono, monospace;
@@ -167,6 +182,13 @@
   --sidebar-border: oklch(0.3931 0.0226 179.1039);
   --sidebar-ring: oklch(0.7614 0.0675 182.4939);
   --destructive-foreground: oklch(1 0 0);
+  /* 진행 상태 배지 색상 (다크: 밝은 글자색) */
+  --status-in-progress: oklch(0.82 0.1 255);
+  --status-done: oklch(0.82 0.11 155);
+  --status-operating: oklch(0.82 0.1 300);
+  --status-reviewing: oklch(0.85 0.1 85);
+  --status-on-hold: oklch(0.8 0.02 200);
+  --status-stopped: oklch(0.8 0.12 30);
   --radius: 0.25rem;
   --font-sans: Libre Baskerville, serif;
   --font-serif: Lora, serif;
