@@ -112,22 +112,35 @@ function readStatus(
   return FALLBACK_STATUS
 }
 
-/**
- * 대표 이미지 URL 읽기 (첫 번째 파일, http·https만)
- * `file` 타입은 노션이 발급한 임시 URL(약 1시간 만료)이고, `external` 타입은 외부 주소다.
- */
-function readCoverUrl(
-  prop: NotionProp | undefined,
-  pageId: string
-): string | undefined {
-  if (prop?.type !== 'files' || prop.files.length === 0) return undefined
-
-  const file = prop.files[0]
-  const url = file.type === 'external' ? file.external.url : file.file.url
+/** 이미지 주소가 http·https이면 그대로 반환, 아니면 경고 로그 후 undefined */
+function pickSafeImageUrl(url: string, pageId: string): string | undefined {
   if (isHttpUrl(url)) return url
 
   logger.warn('안전하지 않은 대표 이미지 주소: 무시', { pageId })
   return undefined
+}
+
+/**
+ * 대표 이미지 URL 읽기 (http·https만)
+ * 1순위: `대표 이미지` 속성의 첫 번째 파일
+ * 2순위: 속성이 비어 있으면 노션 페이지 커버로 대체
+ * `file` 타입은 노션이 발급한 임시 URL(약 1시간 만료)이고, `external` 타입은 외부 주소다.
+ */
+function readCoverUrl(page: NotionPage): string | undefined {
+  const prop = page.properties[NOTION_PROPS.COVER]
+
+  if (prop?.type === 'files' && prop.files.length > 0) {
+    const file = prop.files[0]
+    const url = file.type === 'external' ? file.external.url : file.file.url
+    return pickSafeImageUrl(url, page.id)
+  }
+
+  const { cover } = page
+  if (!cover) return undefined
+
+  const coverUrl =
+    cover.type === 'external' ? cover.external.url : cover.file.url
+  return pickSafeImageUrl(coverUrl, page.id)
 }
 
 /** 링크 라벨 (GitHub 주소는 'GitHub', 그 밖에는 '사이트 방문') */
@@ -198,7 +211,7 @@ export function transformNotionToProject(page: NotionPage): Project | null {
     languages: getMultiSelect(props[NOTION_PROPS.LANGUAGES]),
     techStack: getMultiSelect(props[NOTION_PROPS.TECH_STACK]),
     status: readStatus(props[NOTION_PROPS.STATUS], page.id),
-    coverImageUrl: readCoverUrl(props[NOTION_PROPS.COVER], page.id),
+    coverImageUrl: readCoverUrl(page),
     links: readLinks(props[NOTION_PROPS.LINK], page.id),
     highlight: getText(props[NOTION_PROPS.HIGHLIGHT]) || undefined,
     featured: getCheckbox(props[NOTION_PROPS.FEATURED]),
