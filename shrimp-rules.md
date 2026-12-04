@@ -2,7 +2,7 @@
 
 ## 프로젝트 개요
 
-- 노션 포트폴리오 전용 DB('포트폴리오 프로젝트')를 CMS로 사용하는 AI 프로젝트 포트폴리오 사이트 (상세: `docs/PRD.md`, 진행 계획: `docs/ROADMAP.md`)
+- 노션 포트폴리오 전용 DB('포트폴리오 프로젝트')를 CMS로 사용하는 AI 프로젝트 포트폴리오 사이트 (상세: `docs/PRD.md`, 진행 계획: `docs/roadmap/ROADMAP_v1.md`)
 - 스택: Next.js 15.5.3 (App Router + Turbopack), React 19.1.0, TypeScript 5, TailwindCSS v4, shadcn/ui (new-york), `@notionhq/client` v5
 - MVP 라우트: `/`, `/projects`, `/projects/[id]`, `/api/revalidate`(Task 017), `sitemap.ts`/`robots.ts`(Task 020)
 - MVP 제외: 관리자 화면·인증·방문 통계·다국어·문의 폼
@@ -11,7 +11,7 @@
 ## 문서 우선순위 (충돌 시 위에서 아래 순)
 
 1. `docs/PRD.md`
-2. `docs/ROADMAP.md`
+2. `docs/roadmap/ROADMAP_v1.md`
 3. `CLAUDE.md`
 4. `docs/guides/*.md`
 5. 이 문서
@@ -130,14 +130,14 @@ export default function Page({ params }: { params: { id: string } }) {}
 | 새 라우트 추가          | `page.tsx` + `loading.tsx` + `error.tsx`, 상세 계열은 `not-found.tsx`(단, 동적 id 상세 라우트는 `loading.tsx`를 두지 않음 — Next.js 15 규칙 참고), 공개 라우트는 `sitemap.ts`, 네비 대상이면 `components/layout/header.tsx` |
 | 캐시 주기·태그 변경     | `src/lib/constants.ts`, `src/app/api/revalidate/route.ts`                                                                                                                                                                   |
 | 환경변수 추가           | 「환경변수」 표의 3곳                                                                                                                                                                                                       |
-| Task 완료               | `docs/ROADMAP.md`(✅ 표시·Phase 요약표 진행 수치), `tasks/XXX-*.md` 체크박스·테스트 결과                                                                                                                                    |
-| 요구사항 변경           | `docs/PRD.md` → `docs/ROADMAP.md` → `CLAUDE.md`(필요 시) → 이 문서                                                                                                                                                          |
+| Task 완료               | `docs/roadmap/ROADMAP_v1.md`(✅ 표시·Phase 요약표 진행 수치), `tasks/XXX-*.md` 체크박스·테스트 결과                                                                                                                         |
+| 요구사항 변경           | `docs/PRD.md` → `docs/roadmap/ROADMAP_v1.md` → `CLAUDE.md`(필요 시) → 이 문서                                                                                                                                               |
 | 기술 스택·명령어 변경   | `CLAUDE.md`, `README.md`, 이 문서                                                                                                                                                                                           |
 
 ## 워크플로우 (ROADMAP 기준)
 
-1. 작업 전 `docs/ROADMAP.md`에서 현재 Task와 선행 Task를 확인한다
-2. `tasks/XXX-description.md` 작업 파일을 명세로 따른다. 파일이 없으면 `docs/ROADMAP.md`의 해당 Task 항목으로 생성한다. 모든 구현 Task에 `## 테스트 체크리스트` 섹션을 포함한다
+1. 작업 전 `docs/roadmap/ROADMAP_v1.md`에서 현재 Task와 선행 Task를 확인한다
+2. `tasks/XXX-description.md` 작업 파일을 명세로 따른다. 파일이 없으면 `docs/roadmap/ROADMAP_v1.md`의 해당 Task 항목으로 생성한다. 모든 구현 Task에 `## 테스트 체크리스트` 섹션을 포함한다
 3. 더미 데이터(`src/lib/mock`, `public/mock`)는 Task 015에서 제거했다. 페이지는 `project.service`만 사용한다
 4. 구현 후 **Playwright MCP로 테스트**한다. 다른 수단으로 대체 금지. 결과를 작업 파일에 기록한다. 예외: Task 001·002(골격·검증 Task)는 `check-all`·`build` 통과로 판정하고 Playwright 스모크는 Task 003에서 수행한다
 5. `npm run check-all` → `npm run build` 통과 확인

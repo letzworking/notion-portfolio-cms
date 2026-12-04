@@ -142,5 +142,5 @@ Vercel 대시보드 → Deployments에서 정상이던 이전 Production 배포�
 ## 📖 문서
 
 - [PRD 문서](./docs/PRD.md) - 상세 요구사항
-- [개발 로드맵](./docs/ROADMAP.md) - 개발 계획
+- [개발 로드맵](./docs/roadmap/ROADMAP_v1.md) - 개발 계획
 - [개발 가이드](./CLAUDE.md) - 개발 지침
