@@ -157,7 +157,7 @@ export function filterProjects(
 
     if (
       filters.languages.length > 0 &&
-      !project.languages.some(language => filters.languages.includes(language))
+      !project.languages.every(language => filters.languages.includes(language))
     ) {
       return false
     }
