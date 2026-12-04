@@ -57,18 +57,20 @@ npm run build
 
 ### 환경 변수
 
-| 변수                   | 용도                              | Vercel 적용 범위             | 빌드 타임 필요   |
-| ---------------------- | --------------------------------- | ---------------------------- | ---------------- |
-| `NOTION_API_KEY`       | 노션 Integration 토큰 (서버 전용) | Production, Preview          | **필요**         |
-| `NOTION_DATABASE_ID`   | '포트폴리오 프로젝트' DB ID       | Production, Preview          | **필요**         |
-| `NEXT_PUBLIC_BASE_URL` | 사이트 URL (OG·sitemap 생성)      | **Production만**             | 필요 (빌드 반영) |
-| `REVALIDATE_SECRET`    | 온디맨드 재검증 API 보호 토큰     | Production만 (프리뷰 미설정) | 불필요 (런타임)  |
+| 변수                   | 용도                               | Vercel 적용 범위             | 빌드 타임 필요   |
+| ---------------------- | ---------------------------------- | ---------------------------- | ---------------- |
+| `NOTION_API_KEY`       | 노션 Integration 토큰 (서버 전용)  | Production, Preview          | **필요**         |
+| `NOTION_DATABASE_ID`   | '포트폴리오 프로젝트' DB ID        | Production, Preview          | **필요**         |
+| `NEXT_PUBLIC_BASE_URL` | 사이트 URL (OG·sitemap 생성)       | **Production만**             | 필요 (빌드 반영) |
+| `REVALIDATE_SECRET`    | 온디맨드 재검증 API 보호 토큰      | Production만 (프리뷰 미설정) | 불필요 (런타임)  |
+| `NOTION_API_BASE_URL`  | [테스트 전용] E2E용 노션 스텁 주소 | **등록 금지**                | 해당 없음        |
 
 - 빌드 중에도 노션을 조회하므로(상세 페이지 사전 생성·sitemap) `NOTION_*`가 없으면 **빌드가 실패**합니다 (`env.ts` 검증 오류).
 - 값을 **빈 문자열로 등록하지 마세요.** 특히 `NEXT_PUBLIC_BASE_URL`의 빈 값은 `Invalid URL`로 빌드가 실패합니다 (미설정이면 기본값을 씁니다). `REVALIDATE_SECRET`의 빈 값은 '미설정'으로 취급됩니다.
 - `NEXT_PUBLIC_BASE_URL`은 Production에만 등록합니다. 프리뷰에서는 미설정이어야 `VERCEL_URL`(프리뷰 자신의 주소)로 대체되어 canonical·OG가 프로덕션을 가리키지 않습니다. 값을 바꾸면 **재배포(재빌드)** 해야 반영됩니다.
 - `VERCEL_URL`·`VERCEL_ENV`는 Vercel이 넣는 시스템 변수입니다 (직접 등록하지 않고, 프로젝트 설정의 시스템 환경변수 노출을 끄지 않습니다).
 - 운영 시크릿은 Vercel 환경변수에만 두고, 문서·로그·커밋에 남기지 않습니다 (Sensitive 변수로 등록 권장).
+- `NOTION_API_BASE_URL`은 E2E 테스트가 노션 대신 로컬 스텁 서버(`tests/e2e/notion-stub`)를 호출하게 하는 **테스트 전용** 변수입니다. Vercel에는 등록하지 않습니다. `VERCEL_ENV=production`에서 설정되면 시작(빌드)이 실패하고, 로컬 호스트(`localhost`·`127.0.0.1`·`[::1]`) 주소만 허용합니다. 비어 있으면 실제 노션을 호출합니다.
 
 ### 온디맨드 재검증 (`POST /api/revalidate`)
 
@@ -96,6 +98,29 @@ curl -X POST https://example.com/api/revalidate \
 - 응답: 200(성공), 400(형식 오류·허용되지 않은 대상·본문 1KB 초과), 401(시크릿 누락·불일치·서버 미설정), 405(POST 외), 429(요청 과다, `Retry-After`), 500(실행 오류). 모든 응답은 `Cache-Control: no-store`입니다.
 - rate limit: 클라이언트당 분당 10회(전역 60회). 인메모리 방식이라 서버리스 환경에서는 인스턴스마다 따로 세므로 엄격한 전역 제한이 아닙니다 (MVP 허용 범위).
 - 노션 버튼 자동화 연동: 노션 자동화의 "웹훅 보내기"는 커스텀 헤더(`x-revalidate-secret`)를 지원하지만, **본문을 사용자가 정할 수 없고 형식이 문서화되어 있지 않습니다.** 이 API는 본문이 `{"tag":"projects"}`(1KB 이하, `tag`·`path` 외 필드 불가)여야 하므로 노션이 보내는 본문 그대로는 400이 될 수 있습니다. 이 저장소는 웹훅 연동을 구현하지 않으며, 연동하려면 실제 요청 본문을 확인한 뒤 방식을 정해야 합니다(쿼리스트링 대상 지정 지원, 중계기 사용 등 — `tasks/023-vercel-deploy.md` 참고). 연동하지 않아도 300초 자동 반영과 아래 수동 호출로 충분합니다.
+
+## 🔍 CI (GitHub Actions)
+
+PR과 `main` 푸시마다 `.github/workflows/ci.yml`이 코드를 검증합니다. **CI는 검증만 하고 배포하지 않습니다.** 배포는 Vercel Git 연동이 맡습니다 (CI = 검증, Vercel = 배포).
+
+| 작업        | 하는 일                                                             | 로컬에서 같은 검사                                         |
+| ----------- | ------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `check-all` | 타입 검사 + 린트 + 포맷 검사                                        | `npm run check-all`                                        |
+| `test`      | 단위 테스트 + 커버리지 임계값(라인 90%·분기 80%), 리포트 아티팩트   | `npm run test:coverage`                                    |
+| `build`     | 스텁 노션으로 일반 빌드 + 공개 프로젝트 상세가 정적 생성됐는지 확인 | `npm run test:build`                                       |
+| `e2e`       | Playwright E2E (시나리오 4종 × 375px·1280px, 노션은 로컬 스텁 서버) | `npm run test:e2e:install`(최초 1회) 후 `npm run test:e2e` |
+
+- **실제 노션 시크릿을 쓰지 않습니다.** 빌드·E2E는 로컬 노션 스텁 서버(`tests/e2e/notion-stub`)와 형식만 맞는 가짜 환경값으로 돌아가며, 워크플로는 `secrets`를 쓰지 않아 포크 PR에서도 유출될 값이 없습니다. 권한은 `contents: read`뿐입니다.
+- **Node 22 LTS**로 실행합니다 (`.nvmrc`). 로컬이 다른 버전이어도 동작하지만 CI와 같은 조건으로 확인하려면 22를 쓰세요.
+- 같은 브랜치에 연속으로 푸시하면 이전 실행은 취소됩니다 (`main`은 취소하지 않음).
+- E2E가 실패하면 Actions 실행 화면의 **Artifacts → `playwright-e2e`**(7일 보관)에서 HTML 리포트와 trace를 받을 수 있습니다. 커버리지 리포트는 `coverage-report`입니다.
+- `build` 작업을 따로 두는 이유: 상세 페이지의 `generateStaticParams`는 노션 오류를 삼켜 빌드가 조용히 통과하므로, 스텁이 떠 있는 상태에서 빌드하고 정적 생성된 상세 경로가 실제로 있는지 직접 확인합니다.
+- **Dependabot**(`.github/dependabot.yml`)이 매주 월요일(09:00 KST) npm 의존성과 GitHub Actions 버전을 점검해 PR을 올립니다. `next`+`eslint-config-next`, `@notionhq/client`, `zod`는 각각 한 PR로 묶이고, 나머지는 패키지마다 개별 PR입니다. PR은 위 CI가 자동으로 검증합니다.
+
+### 소유자 설정 (저장소 설정이라 코드로 할 수 없음)
+
+1. **브랜치 보호**: GitHub → Settings → Branches → `main` 규칙에서 *Require status checks to pass before merging*을 켜고 `check-all`·`test`·`build`·`e2e`를 필수로 지정합니다 (워크플로가 한 번 실행된 뒤에 목록에 나타납니다). 작업 이름을 바꾸면 이 설정도 함께 바꿔야 합니다.
+2. **Vercel 연동**: Vercel Git 연동은 CI와 별개로 동작합니다. 필수 체크를 지정하면 CI가 통과한 PR만 `main`에 합쳐지고, 합쳐진 뒤 Vercel이 배포합니다. 환경변수(`NOTION_API_KEY` 등)는 Vercel에만 등록하고 GitHub에는 등록하지 않습니다.
 
 ## 🚢 배포 및 운영 (Vercel)
 

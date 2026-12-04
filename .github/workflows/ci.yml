@@ -1,0 +1,117 @@
+# CI: PR과 main 푸시마다 코드를 검증한다 (배포는 Vercel Git 연동이 맡고, 여기서는 배포하지 않는다)
+#
+# - 실제 노션 시크릿을 쓰지 않는다. 빌드·E2E는 로컬 노션 스텁 서버(tests/e2e/notion-stub)와
+#   형식만 맞는 가짜 환경값(tests/e2e/support/e2e-config.ts)으로 돌아간다.
+# - `secrets` 컨텍스트를 어디서도 쓰지 않으므로 포크 PR에서도 유출될 값이 없다.
+# - 작업 이름(check-all·test·build·e2e)은 브랜치 보호의 "필수 상태 검사" 이름으로 쓰인다. 바꾸면 보호 설정도 바꿔야 한다.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # 수동 실행 (같은 커밋을 반복 실행해 불안정(flaky) 여부를 볼 때)
+  workflow_dispatch:
+
+# 토큰 권한 최소화: 저장소 내용 읽기만 허용한다
+permissions:
+  contents: read
+
+# 같은 브랜치에 연속으로 푸시하면 이전 실행을 취소한다.
+# main은 모든 커밋의 검증 결과를 남기려고 취소하지 않는다.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  # npm ci의 prepare 스크립트(husky)가 CI에서 Git 훅을 설치하지 않게 한다
+  HUSKY: '0'
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  # 타입 검사 + 린트 + 포맷 검사
+  check-all:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check-all
+
+  # 단위 테스트 + 커버리지 임계값 (미달하면 실패)
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run test:coverage
+      # 임계값 미달로 실패해도 리포트를 올려 원인을 볼 수 있게 한다
+      - name: 커버리지 리포트 업로드
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # 스텁 노션으로 일반 빌드 + 정적 생성된 상세 경로 확인
+  # `generateStaticParams`는 노션 오류를 삼켜 빌드가 조용히 통과하므로 스텁이 떠 있을 때만 빌드하고 결과를 확인한다
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run test:build
+
+  # Playwright E2E (시나리오 4종 × 375px·1280px, 노션은 스텁)
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # 브라우저는 package-lock.json이 바뀔 때(= Playwright 버전이 바뀔 수 있을 때)만 새로 받는다
+      - name: Playwright 브라우저 캐시
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Playwright 브라우저 설치 (캐시 없음)
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      # 브라우저 파일은 캐시로 복원되지만 운영체제 패키지(공유 라이브러리)는 매번 새 러너에 없다
+      - name: Playwright 시스템 의존성 설치 (캐시 있음)
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      - run: npm run test:e2e
+      # 실패했을 때만 리포트와 추적(trace)을 올린다
+      - name: E2E 리포트 업로드
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-e2e
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
