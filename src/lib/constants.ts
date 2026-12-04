@@ -8,7 +8,7 @@ import type { ProjectStatus } from '@/types/project'
 /** 노션 '포트폴리오 프로젝트' DB 속성명 (공개 허용 필드만 정의 = 화이트리스트) */
 export const NOTION_PROPS = {
   TITLE: '프로젝트명',
-  SUMMARY: '내용',
+  SUMMARY: '비고',
   LANGUAGES: '개발언어',
   STATUS: '진행 상태',
   UPDATED_AT: '최근 수정일',
