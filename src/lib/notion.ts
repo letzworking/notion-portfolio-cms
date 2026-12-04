@@ -8,7 +8,17 @@ import { toError } from '@/lib/utils/to-error'
 export const notion = new Client({
   auth: env.NOTION_API_KEY,
   notionVersion: '2025-09-03',
+  // [테스트 전용] 값이 있을 때만 노션 대신 로컬 스텁 서버를 바라본다.
+  // 없으면 옵션 자체를 넣지 않아 SDK 기본 주소(https://api.notion.com)를 쓴다 (운영 동작 불변).
+  ...(env.NOTION_API_BASE_URL ? { baseUrl: env.NOTION_API_BASE_URL } : {}),
 })
+
+if (env.NOTION_API_BASE_URL) {
+  // 스텁을 쓰는 프로세스임을 로그로 남겨, 실수로 운영 환경에 설정됐을 때 눈에 띄게 한다
+  logger.warn('노션 API 대신 테스트용 스텁 서버를 사용합니다', {
+    baseUrl: env.NOTION_API_BASE_URL,
+  })
+}
 
 /** 노션 API 호출 동시성 제한기 (모든 노션 호출은 이것을 거친다) */
 export const limitNotion = createLimiter(NOTION_MAX_CONCURRENCY)
