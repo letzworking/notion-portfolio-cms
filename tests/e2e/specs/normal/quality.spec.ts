@@ -125,6 +125,21 @@ test.describe('레이아웃과 콘솔', () => {
   })
 })
 
+// v1 Task 015 "뷰포트 × 테마" 조합 중 다크 (라이트는 위 '레이아웃과 콘솔'이 기본 테마로 확인한다)
+test.describe('다크모드 레이아웃', () => {
+  for (const { name, path } of PAGES) {
+    test(`${name}: 다크에서도 가로 스크롤이 없다`, async ({ page }) => {
+      // 저장된 테마를 미리 넣어 첫 화면부터 다크로 연다
+      await page.addInitScript(() => localStorage.setItem('theme', 'dark'))
+      await page.goto(path)
+      await waitForHydration(page.getByRole('button', { name: '테마 전환' }))
+      await expect(page.locator('html')).toHaveClass(/dark/)
+
+      expect(await getHorizontalOverflow(page)).toBeLessThanOrEqual(0)
+    })
+  }
+})
+
 test.describe('문서 구조', () => {
   for (const { name, path } of PAGES) {
     test(`${name}: h1이 하나이고, 모든 이미지에 대체 텍스트 속성이 있다`, async ({

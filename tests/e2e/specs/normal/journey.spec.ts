@@ -53,6 +53,24 @@ test.describe('방문자 여정: 홈 → 상세', () => {
   })
 })
 
+test.describe('상세에서 목록으로 복귀', () => {
+  test('상세의 "프로젝트 목록" 링크로 목록에 돌아오면 공개 3건이 모두 보인다', async ({
+    page,
+  }) => {
+    await page.goto(getDetailPath(PROJECT_IDS.B))
+    await page.getByRole('link', { name: '프로젝트 목록' }).first().click()
+
+    await expect(page).toHaveURL(/\/projects$/)
+    for (const title of [
+      PROJECT_TITLES.A,
+      PROJECT_TITLES.B,
+      PROJECT_TITLES.C,
+    ]) {
+      await expect(getCard(page, title)).toBeVisible()
+    }
+  })
+})
+
 test.describe('홈의 목록 이동', () => {
   test('대표 섹션의 "프로젝트 전체 보기"가 목록으로 이동한다', async ({
     page,

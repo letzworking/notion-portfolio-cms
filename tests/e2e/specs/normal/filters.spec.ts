@@ -161,6 +161,20 @@ test.describe('필터 단독', () => {
     await expect.poll(() => getQuery(page).get('q')).toBe('데모')
     await expect(getCount(page)).toHaveText('조건에 맞는 프로젝트 1건')
   })
+
+  // v1 Task 019 회귀: 입력 중간 상태(글자마다)가 히스토리에 쌓이면 뒤로가기가 입력 중간 화면으로 간다
+  test('키워드: 디바운스 입력은 히스토리 항목을 늘리지 않는다 (replace)', async ({
+    page,
+  }) => {
+    await openProjects(page)
+    const lengthBefore = await page.evaluate(() => history.length)
+
+    // 글자를 하나씩 천천히 쳐서 입력 도중에 여러 번 반영될 수 있게 한다
+    await getKeywordInput(page).pressSequentially('데모', { delay: 400 })
+
+    await expect.poll(() => getQuery(page).get('q')).toBe('데모')
+    expect(await page.evaluate(() => history.length)).toBe(lengthBefore)
+  })
 })
 
 test.describe('필터 조합과 빈 결과', () => {
