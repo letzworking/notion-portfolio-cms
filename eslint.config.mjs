@@ -17,6 +17,10 @@ const eslintConfig = [
       '.next/**',
       'out/**',
       'build/**',
+      // 테스트 산출물 (커버리지 HTML 리포트에는 JS가 들어 있어 lint가 깨진다)
+      'coverage/**',
+      'playwright-report/**',
+      'test-results/**',
       'next-env.d.ts',
       'test-notion*.js',
       'test-notion*.mjs',

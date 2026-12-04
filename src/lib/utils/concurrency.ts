@@ -26,7 +26,15 @@ export function createLimiter(max: number) {
     return new Promise<T>((resolve, reject) => {
       const run = () => {
         running += 1
-        task().then(resolve, reject).finally(next)
+        // 작업이 Promise를 반환하기 전에 동기 예외를 던져도 슬롯이 반환되도록 거절된 Promise로 바꾼다
+        // (그러지 않으면 `finally(next)`가 연결되지 않아 상한 슬롯이 영구히 줄어든다)
+        let result: Promise<T>
+        try {
+          result = task()
+        } catch (error) {
+          result = Promise.reject(error)
+        }
+        result.then(resolve, reject).finally(next)
       }
       if (running < max) run()
       else queue.push(run)

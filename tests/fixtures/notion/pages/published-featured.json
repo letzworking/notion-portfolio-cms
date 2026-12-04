@@ -1,0 +1,189 @@
+{
+  "object": "page",
+  "id": "aaaaaaaa-0000-4000-8000-000000000001",
+  "created_time": "2026-10-01T00:00:00.000Z",
+  "last_edited_time": "2026-11-20T09:00:00.000Z",
+  "created_by": {
+    "object": "user",
+    "id": "cccccccc-0000-4000-8000-000000000001"
+  },
+  "last_edited_by": {
+    "object": "user",
+    "id": "cccccccc-0000-4000-8000-000000000001"
+  },
+  "cover": null,
+  "icon": null,
+  "parent": {
+    "type": "database_id",
+    "database_id": "dddddddd-0000-4000-8000-000000000001"
+  },
+  "archived": false,
+  "in_trash": false,
+  "properties": {
+    "프로젝트명": {
+      "id": "title",
+      "type": "title",
+      "title": [
+        {
+          "type": "text",
+          "text": {
+            "content": "샘플 프로젝트 A",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "샘플 프로젝트 A",
+          "href": null
+        }
+      ]
+    },
+    "내용": {
+      "id": "p1",
+      "type": "rich_text",
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "공개 대상 기본 프로젝트 (대표, 외부 이미지, GitHub 링크)",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "공개 대상 기본 프로젝트 (대표, 외부 이미지, GitHub 링크)",
+          "href": null
+        }
+      ]
+    },
+    "개발언어": {
+      "id": "p2",
+      "type": "multi_select",
+      "multi_select": [
+        {
+          "id": "opt-p2-0",
+          "name": "TypeScript",
+          "color": "default"
+        },
+        {
+          "id": "opt-p2-1",
+          "name": "Python",
+          "color": "default"
+        }
+      ]
+    },
+    "진행 상태": {
+      "id": "p3",
+      "type": "select",
+      "select": {
+        "id": "opt-p3",
+        "name": "완료",
+        "color": "default"
+      }
+    },
+    "최근 수정일": {
+      "id": "p4",
+      "type": "date",
+      "date": {
+        "start": "2026-11-20",
+        "end": null,
+        "time_zone": null
+      }
+    },
+    "카테고리": {
+      "id": "p5",
+      "type": "multi_select",
+      "multi_select": [
+        {
+          "id": "opt-p5-0",
+          "name": "AI",
+          "color": "default"
+        }
+      ]
+    },
+    "공개": {
+      "id": "p6",
+      "type": "checkbox",
+      "checkbox": true
+    },
+    "대표": {
+      "id": "p7",
+      "type": "checkbox",
+      "checkbox": true
+    },
+    "대표 이미지": {
+      "id": "p8",
+      "type": "files",
+      "files": [
+        {
+          "name": "cover",
+          "type": "external",
+          "external": {
+            "url": "https://example.com/fixture/cover-a.png"
+          }
+        }
+      ]
+    },
+    "링크": {
+      "id": "p9",
+      "type": "url",
+      "url": "https://github.com/example/sample-a"
+    },
+    "기술 스택": {
+      "id": "p10",
+      "type": "multi_select",
+      "multi_select": [
+        {
+          "id": "opt-p10-0",
+          "name": "Claude API",
+          "color": "default"
+        },
+        {
+          "id": "opt-p10-1",
+          "name": "Next.js",
+          "color": "default"
+        },
+        {
+          "id": "opt-p10-2",
+          "name": "Zod",
+          "color": "default"
+        }
+      ]
+    },
+    "핵심 성과": {
+      "id": "p11",
+      "type": "rich_text",
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "처리 시간 50% 단축",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "처리 시간 50% 단축",
+          "href": null
+        }
+      ]
+    }
+  },
+  "url": "https://www.notion.so/fixture-1",
+  "public_url": null
+}

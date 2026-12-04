@@ -1,0 +1,153 @@
+{
+  "object": "page",
+  "id": "aaaaaaaa-0000-4000-8000-000000000002",
+  "created_time": "2026-10-01T00:00:00.000Z",
+  "last_edited_time": "2026-11-10T00:00:00.000Z",
+  "created_by": {
+    "object": "user",
+    "id": "cccccccc-0000-4000-8000-000000000001"
+  },
+  "last_edited_by": {
+    "object": "user",
+    "id": "cccccccc-0000-4000-8000-000000000001"
+  },
+  "cover": null,
+  "icon": null,
+  "parent": {
+    "type": "database_id",
+    "database_id": "dddddddd-0000-4000-8000-000000000001"
+  },
+  "archived": false,
+  "in_trash": false,
+  "properties": {
+    "프로젝트명": {
+      "id": "title",
+      "type": "title",
+      "title": [
+        {
+          "type": "text",
+          "text": {
+            "content": "샘플 프로젝트 B",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "샘플 프로젝트 B",
+          "href": null
+        }
+      ]
+    },
+    "내용": {
+      "id": "p1",
+      "type": "rich_text",
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "노션 file 이미지(만료형 URL)와 데모 링크, 최근 수정일 비어 있음",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "노션 file 이미지(만료형 URL)와 데모 링크, 최근 수정일 비어 있음",
+          "href": null
+        }
+      ]
+    },
+    "개발언어": {
+      "id": "p2",
+      "type": "multi_select",
+      "multi_select": [
+        {
+          "id": "opt-p2-0",
+          "name": "Python",
+          "color": "default"
+        }
+      ]
+    },
+    "진행 상태": {
+      "id": "p3",
+      "type": "select",
+      "select": {
+        "id": "opt-p3",
+        "name": "운영중",
+        "color": "default"
+      }
+    },
+    "최근 수정일": {
+      "id": "p4",
+      "type": "date",
+      "date": null
+    },
+    "카테고리": {
+      "id": "p5",
+      "type": "multi_select",
+      "multi_select": [
+        {
+          "id": "opt-p5-0",
+          "name": "AI",
+          "color": "default"
+        }
+      ]
+    },
+    "공개": {
+      "id": "p6",
+      "type": "checkbox",
+      "checkbox": true
+    },
+    "대표": {
+      "id": "p7",
+      "type": "checkbox",
+      "checkbox": false
+    },
+    "대표 이미지": {
+      "id": "p8",
+      "type": "files",
+      "files": [
+        {
+          "name": "cover.png",
+          "type": "file",
+          "file": {
+            "url": "https://prod-files-secure.s3.us-west-2.amazonaws.com/fixture/cover-b.png?X-Amz-Signature=FIXTURE",
+            "expiry_time": "2026-11-10T01:00:00.000Z"
+          }
+        }
+      ]
+    },
+    "링크": {
+      "id": "p9",
+      "type": "url",
+      "url": "https://demo.example.com/sample-b"
+    },
+    "기술 스택": {
+      "id": "p10",
+      "type": "multi_select",
+      "multi_select": [
+        {
+          "id": "opt-p10-0",
+          "name": "FastAPI",
+          "color": "default"
+        }
+      ]
+    },
+    "핵심 성과": {
+      "id": "p11",
+      "type": "rich_text",
+      "rich_text": []
+    }
+  },
+  "url": "https://www.notion.so/fixture-2",
+  "public_url": null
+}
