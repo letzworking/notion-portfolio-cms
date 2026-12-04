@@ -1,6 +1,6 @@
 # Task 030: 테스트 체계 전환 마무리 및 Phase 6 회귀 검증
 
-> 기준: `docs/ROADMAP.md` Phase 6 / 예상 0.5~1일 / 관련 기능: F001~F015 (회귀 대상) / 상태: 진행 중 (클린 클론·CI 3회 확인 대기)
+> 기준: `docs/ROADMAP.md` Phase 6 / 예상 0.5~1일 / 관련 기능: F001~F015 (회귀 대상) / 상태: ✅ 완료
 > 선행: Task 024~029 완료. 참고 예시: `tasks/028-e2e-smoke-security-regression.md`, `tasks/029-github-actions-ci.md`
 
 ## 개요
@@ -22,7 +22,7 @@ Phase 6에서 만든 자동화 테스트·CI를 개발 규칙 문서에 반영�
 - [x] `tasks/000-sample.md` (테스트 체크리스트를 자동화 / 탐색 검증으로 분리, 수락 기준에 `test`·CI 추가)
 - [x] `.claude/commands/docs/update-roadmap.md` (v1·v2 지원, 기본 v2)
 - [x] `tasks/030-phase6-regression.md` (이 파일: 대조표)
-- [ ] `docs/ROADMAP.md` (Task 030 ✅, Phase 6 요약·완료 기준, 결정 기록)
+- [x] `docs/ROADMAP.md` (Task 030 ✅, Phase 6 요약·완료 기준, 결정 기록)
 - [x] `tests/unit/revalidate-route.test.ts` (신규: 재검증 라우트의 캐시 무효화 호출 — Task 019 결함 회귀)
 - [x] `tests/e2e/specs/normal/api/security-headers.spec.ts` (신규: 보안 응답 헤더)
 - [x] `tests/e2e/specs/normal/filters.spec.ts`·`quality.spec.ts`·`journey.spec.ts` (대조 중 발견한 빈틈 보강)
@@ -32,8 +32,8 @@ Phase 6에서 만든 자동화 테스트·CI를 개발 규칙 문서에 반영�
 - [x] 개발 규칙 문서(`CLAUDE.md`·`shrimp-rules.md`·`README.md`·`tasks/000-sample.md`)가 새 테스트 체계로 갱신됨
 - [x] v1 Task 015·019 시나리오 대조표 누락 0건 (모든 항목이 자동화 테스트 또는 사유가 적힌 탐색 검증 목록에 있음)
 - [x] 대조 중 발견한 빈틈 중 값싸게 자동화할 수 있는 것은 테스트로 추가하고 결함 변조로 검출 여부를 확인
-- [ ] 깨끗한 클론에서 문서만 보고 `npm ci → npm run test → npm run test:e2e` 완주
-- [ ] CI 3회 연속 녹색
+- [x] 깨끗한 클론에서 문서만 보고 `npm ci → npm run test → npm run test:e2e` 완주
+- [x] CI 3회 연속 녹색
 - [x] 문서가 Prettier 검사와 `npm run check-all`을 통과
 
 ## 구현 단계
@@ -42,8 +42,8 @@ Phase 6에서 만든 자동화 테스트·CI를 개발 규칙 문서에 반영�
 - [x] 2. 빈틈 보강 테스트 추가 및 변조 확인
 - [x] 3. 개발 규칙 문서 5종 갱신
 - [x] 4. 대조표·탐색 검증 목록 작성 (이 파일)
-- [ ] 5. ROADMAP 갱신 (결정 기록은 완료, ✅·요약 수치는 CI·클린 클론 확인 후)
-- [ ] 6. 깨끗한 클론 검증, CI 3회 연속 확인
+- [x] 5. ROADMAP 갱신
+- [x] 6. 깨끗한 클론 검증, CI 3회 연속 확인
 
 ## v1 시나리오 대조표
 
@@ -158,7 +158,7 @@ Phase 6에서 만든 자동화 테스트·CI를 개발 규칙 문서에 반영�
 - [x] `npm run check-all` 통과 (문서 Prettier 포함)
 - [x] `npm run test` 통과
 - [x] `npm run test:e2e` 통과
-- [ ] CI 3회 연속 녹색
+- [x] CI 3회 연속 녹색
 
 ### 탐색 검증 (Playwright MCP)
 
@@ -177,8 +177,37 @@ Phase 6에서 만든 자동화 테스트·CI를 개발 규칙 문서에 반영�
 | 새 테스트의 결함 변조 확인         | 재검증 라우트(2건 실패), 보안 헤더(7건 실패), 키워드 히스토리(2건 실패) 모두 검출, 원복 후 통과 (위 「대조 중 발견·보강한 빈틈」)                                       |
 | README 스텁 서버 절차 검증         | README의 「스텁 서버를 직접 띄워 보기」 절차(스텁 4011 + `NOTION_API_BASE_URL`로 `next dev`)를 실제로 실행해 `/projects`가 "전체 프로젝트 3건"으로 렌더링됨을 확인      |
 
-**불안정(flaky) 관측 1건 — 원인 미조사**: 새 테스트를 넣은 뒤 첫 전체 실행에서 `normal` 시나리오의 `quality.spec` › 홈: 콘솔 오류와 처리되지 않은 예외가 없다(`mobile-375`)가 한 번 실패했다(190개 중 1개 실패). 내용은 `Minified React error #418`(서버가 그린 HTML과 클라이언트 수화 결과가 다름, 하이드레이션 불일치)이다. 같은 검사를 `--repeat-each=20`으로 140회 단독 반복했을 때와 이후 전체 3회 연속 실행에서는 재현되지 않았고, 실패 당시의 trace는 다음 실행이 `test-results`를 지워 남지 않았다. 앱의 시간·난수 의존 렌더링을 찾아보았지만(푸터의 연도 외에는 없음) 원인을 특정하지 못했다. Task 028의 "불안정 0건" 기준에 대한 예외이므로 **재발하면 CI의 `playwright-e2e` 아티팩트(실패 시 trace 보관)로 원인을 조사**한다. 테스트 자체는 의도한 대로 하이드레이션 오류를 잡았으므로 약화하지 않았다.
+**불안정(flaky) 관측 1건 — 원인 미조사**: 새 테스트를 넣은 뒤 첫 전체 실행에서 `normal` 시나리오의 `quality.spec` › 홈: 콘솔 오류와 처리되지 않은 예외가 없다(`mobile-375`)가 한 번 실패했다(190개 중 1개 실패). 내용은 `Minified React error #418`(서버가 그린 HTML과 클라이언트 수화 결과가 다름, 하이드레이션 불일치)이다. 같은 검사를 `--repeat-each=20`으로 140회 단독 반복했을 때와 이후 전체 7회(로컬 3회·깨끗한 클론 1회·CI 3회)에서도 재현되지 않았고, 실패 당시의 trace는 다음 실행이 `test-results`를 지워 남지 않았다. 앱의 시간·난수 의존 렌더링을 찾아보았지만(푸터의 연도 외에는 없음) 원인을 특정하지 못했다. Task 028의 "불안정 0건" 기준에 대한 예외이므로 **재발하면 CI의 `playwright-e2e` 아티팩트(실패 시 trace 보관)로 원인을 조사**한다. 테스트 자체는 의도한 대로 하이드레이션 오류를 잡았으므로 약화하지 않았다.
+
+### 깨끗한 클론 (문서만 따라 완주)
+
+GitHub에서 `feature/phase6-test-ci`(`5233f05`)를 새 폴더에 클론하고(`.env.local` 없음, `.env`로 시작하는 파일은 커밋된 `.env.local.example`뿐) README의 순서를 그대로 실행했다. 사용자 PC의 설정·실제 토큰에 의존하지 않는다는 점까지 확인된다.
+
+| 단계                                            | 결과                                                        |
+| ----------------------------------------------- | ----------------------------------------------------------- |
+| `npm ci`                                        | 통과 (종료 코드 0)                                          |
+| `npm run test`                                  | 21개 파일 391개 통과                                        |
+| `npm run test:e2e:install` → `npm run test:e2e` | 4개 시나리오 모두 통과 (245개 통과·2개 건너뜀), 종료 코드 0 |
+
+주의: README 「🧪 테스트」 절은 처음 설치를 `npm install`로 안내하고 CI와 같게 하려면 `npm ci`라고 적었다. 이번 검증은 `npm ci`로 했다. 또 이 검증은 문서를 쓴 쪽(Claude)이 직접 실행한 것이라, 문서를 처음 보는 사람이 막히는 곳이 없는지는 확인하지 못했다.
+
+### CI 3회 연속 (GitHub Actions, PR #1, 같은 커밋 `5233f05`)
+
+같은 실행(run `47298117683`)을 두 번 재실행(`gh run rerun`)해 시도 3회를 만들었다. 같은 커밋이라 코드 차이로 인한 변수는 없고, 러너 환경 차이로 인한 불안정만 본다.
+
+| 시도 | `check-all` | `test` | `build` | `e2e`    | 결과 |
+| ---- | ----------- | ------ | ------- | -------- | ---- |
+| 1    | 성공        | 성공   | 성공    | 2분 23초 | 녹색 |
+| 2    | 성공        | 성공   | 성공    | 2분 50초 | 녹색 |
+| 3    | 성공        | 성공   | 성공    | 3분 34초 | 녹색 |
+
+- 한 번의 PR 검증은 가장 긴 `e2e` 기준 약 2.5~3.6분으로 목표(10분 이내)에 들어온다.
+- PR의 Vercel 체크 `notion-portfolio-cms-a3nj`는 여전히 실패 상태다(Task 029에서 기록한 미해결 항목, 이 변경과 무관. 이 세션의 Vercel 계정에서는 해당 프로젝트가 보이지 않아 원인을 확인하지 못함). `notion-portfolio-cms`는 통과.
 
 ## 변경 사항 요약
 
-(완료 후 작성)
+- 신규: `tasks/030-phase6-regression.md`(대조표), `tests/unit/revalidate-route.test.ts`, `tests/e2e/specs/normal/api/security-headers.spec.ts`
+- 수정: `CLAUDE.md`, `shrimp-rules.md`, `README.md`, `tasks/000-sample.md`, `.claude/commands/docs/update-roadmap.md`, `docs/ROADMAP.md`, E2E 스펙 3개(`filters`·`quality`·`journey`에 테스트 추가). 앱 소스(`src/`) 변경 없음
+- 결정: ① `/update-roadmap`은 v1·v2 둘 다 지원하고 기본값은 v2 ② Husky `pre-commit`에 `vitest related`를 넣지 않고 단위 테스트는 CI가 강제
+- 대조 결과: v1 시나리오 55개 전부 대조(누락 0). 자동화 37, 일부 대체 10, 비자동 8. 비자동 항목은 탐색 검증 목록 C1~C6에 사유와 함께 남김
+- 이관·미결: ① 스텁 런타임 시나리오 전환(C3 자동화, 위 「후속 제안」) — 사용자 결정 필요 ② 홈 콘솔 검사의 React #418 불안정 1건 — 재발 시 CI 아티팩트로 조사 ③ 소유자의 `main` 브랜치 보호 필수 체크 4개 지정(저장소 설정) ④ Vercel `notion-portfolio-cms-a3nj` 체크 실패 원인 확인 ⑤ 노션 장애 + 캐시 없음일 때 상세 페이지가 Next 기본 500 페이지를 돌려주는 문제(Task 028에서 `test.fixme`, 사용자 결정 필요)
