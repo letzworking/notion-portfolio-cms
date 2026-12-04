@@ -13,6 +13,7 @@
 - **UI Components**: Radix UI + Lucide Icons
 - **External API**: @notionhq/client (Notion API SDK)
 - **Development**: ESLint + Prettier + Husky + lint-staged
+- **Test**: Vitest (단위) + Playwright (E2E, 노션은 로컬 스텁 서버) + GitHub Actions (CI)
 
 ## 📚 개발 가이드
 
@@ -29,7 +30,15 @@
 # 개발
 npm run dev         # 개발 서버 실행 (Turbopack)
 npm run build       # 프로덕션 빌드
-npm run check-all   # 모든 검사 통합 실행 (권장)
+npm run check-all   # 타입 + 린트 + 포맷 검사 통합 실행 (권장)
+
+# 테스트 (상세: README.md 「테스트」)
+npm run test            # 단위 테스트 (Vitest)
+npm run test:watch      # 단위 테스트 감시 모드
+npm run test:coverage   # 단위 테스트 + 커버리지 임계값 (라인 90%·분기 80%)
+npm run test:e2e:install # E2E용 Chromium 설치 (최초 1회)
+npm run test:e2e        # E2E 전체 (시나리오별로 스텁 노션 + 빌드 + 앱 기동, 개발 서버는 먼저 끄기)
+npm run test:build      # 스텁 노션으로 빌드하고 정적 생성된 상세 경로 확인
 
 # UI 컴포넌트
 npx shadcn@latest add button    # 새 컴포넌트 추가
@@ -39,7 +48,14 @@ npx shadcn@latest add button    # 새 컴포넌트 추가
 
 ```bash
 npm run check-all   # 모든 검사 통과 확인
+npm run test        # 단위 테스트 통과 확인
 npm run build       # 빌드 성공 확인
+npm run test:e2e    # 사용자 플로우·보안·라우팅·캐시에 영향이 있는 변경이면 E2E도 통과 확인
 ```
+
+- 새 로직에는 **자동화 테스트를 같은 변경에 함께 추가**한다 (순수 함수·API 로직은 `tests/unit`, 사용자 플로우·보안 회귀는 `tests/e2e`). 정상·오류·경계·보안 케이스를 포함한다
+- 자동화하기 어려운 항목(시각 품질, 실제 노션·프로덕션 연동)만 Playwright MCP **탐색 검증**으로 보완하고, 무엇을 왜 탐색 검증으로 했는지 작업 파일에 적는다
+- PR의 CI(`check-all`·`test`·`build`·`e2e`)가 녹색이어야 완료로 본다
+- 실제 노션 토큰·DB ID는 테스트 픽스처·CI에 넣지 않는다 (E2E는 가짜 값과 스텁 서버만 사용)
 
 💡 **상세 규칙은 위 개발 가이드 문서들을 참조하세요**

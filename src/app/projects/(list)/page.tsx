@@ -38,10 +38,14 @@ interface ProjectsPageProps {
 export default async function ProjectsPage({
   searchParams,
 }: ProjectsPageProps) {
+  // `searchParams`를 노션 조회보다 먼저 읽어 이 페이지를 동적 렌더링으로 확정한다.
+  // 순서가 바뀌면 빌드 시점에 노션을 먼저 호출해, 노션 장애 중에는 빌드(배포)가 실패한다.
+  // (상세 `generateStaticParams`·사이트맵과 같이 노션 장애가 빌드를 막지 않게 하려는 의도)
+  const rawParams = await searchParams
   const projects = await getProjects()
   // 선택지는 필터 적용 전 전체 공개 프로젝트에서 추출하고, URL의 lang 검증도 같은 목록을 쓴다
   const languageOptions = extractLanguageOptions(projects)
-  const filters = parseFilterParams(await searchParams, languageOptions)
+  const filters = parseFilterParams(rawParams, languageOptions)
   const results = sortProjects(filterProjects(projects, filters))
   const filtered = hasActiveFilters(filters)
 
