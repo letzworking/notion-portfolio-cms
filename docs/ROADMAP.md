@@ -12,11 +12,11 @@
 
 | Phase    | 단계                                   | Task          | 예상 소요                    | 상태                        |
 | -------- | -------------------------------------- | ------------- | ---------------------------- | --------------------------- |
-| Phase 6  | 테스트 및 CI 파이프라인 구축 (안정성)  | 024 ~ 030     | 7~9일                        | 미착수 (0/7)                |
+| Phase 6  | 테스트 및 CI 파이프라인 구축 (안정성)  | 024 ~ 030     | 7~9일                        | 진행 중 (5/7)               |
 | Phase 7  | 노션 연동 고도화 (CMS 본질)            | 031, 034, 035 | 4.5~5.5일                    | 미착수 (0/3)                |
 | Phase 8  | 방문자 경험 확장 (제품 가치)           | 036 ~ 041     | 5.5~7일                      | 미착수 (0/6)                |
 | Phase 9  | AI 확장 (선택 · 이후 범위)             | 번호 미부여   | 착수 결정 시 산정            | 보류 (Phase 8 완료 후 평가) |
-| **합계** | **3단계 · 16개 Task (선택 단계 제외)** | **024 ~ 041** | **17~21.5일 (약 3.5~4.5주)** | **완료 0 / 16 (Task 기준)** |
+| **합계** | **3단계 · 16개 Task (선택 단계 제외)** | **024 ~ 041** | **17~21.5일 (약 3.5~4.5주)** | **완료 5 / 16 (Task 기준)** |
 
 ## v1(MVP)과의 관계
 
@@ -91,8 +91,8 @@ v1 오픈 이슈 1~4는 v1 로드맵에서 종결 또는 Task 023에서 처리�
 | --- | ------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 5   | 노션 웹훅 연동 여부와 방식 (v1: 2026-12-02 보류)  | ~~Task 032 시작 전~~ | ✅ **결정: 폐기 (2026-12-04)** — 웹훅(Integration 웹훅·DB 자동화 모두) 도입하지 않음. 편집 반영은 MVP 방식(ISR 300초 + 수동 `/api/revalidate`)을 유지. Task 032·033 결번, F016 폐기                                                                                                                                                                                                                                                         |
 | 6   | 테스트 디렉터리·러너 구성                         | Task 024 시작 전     | Vitest(단위) + `@playwright/test`(E2E), `tests/unit`·`tests/e2e`·`tests/fixtures` 분리, 순수 함수만 단위 테스트(컴포넌트 테스트는 범위 외)                                                                                                                                                                                                                                                                                                  |
-| 7   | E2E에서 노션 의존을 끊는 방식                     | Task 027 시작 전     | **로컬 노션 스텁 서버 + SDK `baseUrl` 주입**(테스트 전용 환경변수, 프로덕션에서는 env 스키마가 거부). 대안: Node용 MSW(`instrumentation.ts`), 실제 노션 테스트 DB(시크릿·불안정성 때문에 비권장)                                                                                                                                                                                                                                            |
-| 8   | CI 실행 환경 (Node 버전·필수 체크·의존성 갱신 봇) | Task 029 시작 전     | Node 22 LTS(Vercel 프로젝트 설정과 일치), `main` 브랜치 보호에서 CI 필수 체크 지정(소유자 작업), Dependabot 주 1회(next·@notionhq/client·zod 그룹)                                                                                                                                                                                                                                                                                          |
+| 7   | E2E에서 노션 의존을 끊는 방식                     | ~~Task 027 시작 전~~ | ✅ **결정: 로컬 노션 스텁 서버 + SDK `baseUrl` 주입 (2026-12-04)** — 테스트 전용 환경변수, 로컬 호스트 주소만 허용, `VERCEL_ENV=production`에서는 env 스키마가 거부. 대안(Node용 MSW, 실제 노션 테스트 DB)은 채택하지 않음                                                                                                                                                                                                                  |
+| 8   | CI 실행 환경 (Node 버전·필수 체크·의존성 갱신 봇) | ~~Task 029 시작 전~~ | ✅ **결정: Node 22 LTS, Dependabot은 핵심 4개 그룹 + 나머지 개별 PR (2026-12-04)** — `.nvmrc`에 22를 고정해 CI와 로컬 기준을 맞춤(로컬은 Node 24여도 동작). `main` 브랜치 보호의 CI 필수 체크 지정은 소유자 작업(저장소 설정). Dependabot은 npm 주 1회, 그룹: `next`+`eslint-config-next` / `@notionhq/client` / `zod`, 그 밖의 패키지는 개별 PR. Node 24 및 22·24 매트릭스는 채택하지 않음(실행 시간 증가 대비 필요성 낮음)                |
 | 9   | 실제 노션 대상 정기 스키마 점검 여부와 알림 채널  | Task 031 시작 전     | GitHub Actions 일 1회 스케줄 점검(읽기 전용 토큰을 GitHub Secrets에 보관), 실패 시 GitHub 기본 알림 메일. 대안: Slack/Discord 웹훅, Vercel Log Drain                                                                                                                                                                                                                                                                                        |
 | 10  | 노션 이미지 저장 방식과 도입 시점                 | Task 034 시작 전     | ✅ **결정 (2026-12-04): Vercel Blob 확정**(공개, 결정적 키, 원본 URL 폴백). **도입 시점**: Task 034에서 구현하되 로컬·CI는 스텁으로 검증하고, 프로덕션 활성화는 Task 023 완료 후 `BLOB_READ_WRITE_TOKEN` 등록 시점(Task 035). 현재 실데이터에 노션 `file` 이미지가 없으므로 토큰 미설정 또는 `file` 이미지 0건이면 아무 동작도 하지 않도록(no-op) 구현. 비용·한도는 Task 034 시작 시 공식 문서로 확인. 프록시·외부 CDN 대안은 채택하지 않음 |
 | 11  | 관련 프로젝트 추천 규칙                           | Task 038 시작 전     | 점수 = 기술 스택 일치 수 × 2 + 개발언어 일치 수 × 1, 동점은 최근 수정일 내림차순, 최대 3건, 점수 0은 제외(0건이면 섹션 숨김)                                                                                                                                                                                                                                                                                                                |
@@ -160,19 +160,20 @@ v1 오픈 이슈 1~4는 v1 로드맵에서 종결 또는 Task 023에서 처리�
 
 > 테스트 대상 순수 함수는 이미 분리되어 있습니다: `notion-parser`(`isPublishedProject`·`transformNotionToProject`), `filters.ts`(`parseFilterParams`·`filterProjects`·`sortProjects`·`extractLanguageOptions` 등), `adjacent.ts`(`findAdjacentProjects`), `featured.ts`(`pickFeaturedProjects`), `notion-block-parser.ts`(`convertBlocks`·`convertRichText`·`countUnsupported`), `notion-block-tree.ts`(`fetchBlockTree`, 조회 함수 주입형), `notion-pagination.ts`, `revalidate-request.ts`, `safe-url.ts`, `seo.ts`, `image-hosts.ts`, `concurrency.ts`.
 
-- **Task 024: Vitest 테스트 환경 구성 및 노션 응답 픽스처 정비** - 우선순위 (예상 0.5~1일)
+- **Task 024: Vitest 테스트 환경 구성 및 노션 응답 픽스처 정비** ✅ - 완료 (예상 0.5~1일)
   - `vitest`·`vite-tsconfig-paths`(`@/` 별칭) 개발 의존성 추가, `vitest.config.ts`(environment `node`, `tests/unit/**/*.test.ts`), `package.json` 스크립트 `test`·`test:watch`·`test:coverage` 추가
   - `src/lib/env.ts`가 import 시점에 즉시 파싱되므로 `tests/setup.ts`에서 형식만 맞는 테스트용 환경변수 주입, `next/cache`(`unstable_cache`·`revalidateTag`)는 테스트 더블로 대체하는 규칙 정의
   - `tests/fixtures/notion/`: 실제 응답 구조를 따르는 **가공된** 노션 페이지·블록 픽스처 작성(공개 대상 3건, AI+비공개, 공개+AI 아님, 필수 필드 누락, 알 수 없는 상태값, 빈 개발언어, `file`/`external` 이미지, 링크 다중, 지원 블록 9종 + 미지원 블록 + 3단계 중첩) — 토큰·실제 page id·로컬 경로·비공개 속성 값은 넣지 않고, "비공개 속성이 실수로 추가된 페이지" 픽스처만 의도적으로 포함
   - `.gitignore`에 `coverage/`, `playwright-report/`, `test-results/` 추가, `tsconfig`·ESLint·Prettier가 `tests/`를 포함하도록 점검
-  - ⚠️ **결정 필요 (오픈 이슈 6)**: 테스트 디렉터리·러너 구성
+  - ✅ **결정 완료 (오픈 이슈 6, 2026-12-04)**: 기본안 채택 (`tests/unit`·`tests/e2e`·`tests/fixtures` 분리, 컴포넌트 테스트는 범위 외)
   - **테스트**:
     - 정상: 샘플 테스트 1건이 `npm run test`로 통과, `@/` 별칭 import 동작, `npm run test:coverage`가 리포트 생성
     - 오류: 실패하는 단언을 넣었을 때 종료 코드 1, 테스트 환경변수 없이 `env.ts`를 import하면 명확한 오류
     - 경계: 픽스처 JSON 전체에 비공개 속성명·`secret_`/`ntn_` 토큰 패턴·드라이브 경로(`C:\`, `D:\`) 문자열이 0건인지 검사하는 테스트(의도된 "비공개 속성 주입" 픽스처는 명시적으로 예외 처리)
   - 완료 조건: 위 테스트 통과 + `check-all`·`build` 통과 (전환 기간 예외 적용)
+  - 결과: `tasks/024-vitest-setup.md` 참고. Vitest 5.1.2, 2개 파일 14개 테스트 통과, 실패 단언 종료 코드 1, 커버리지 리포트 생성, 픽스처 오염(비공개 속성명·토큰·로컬 경로) 시험으로 검사 유효성 확인. 계획과 달라진 점: `vite-tsconfig-paths` 대신 Vite 내장 `resolve.tsconfigPaths`, 설정 파일은 `vitest.config.mts`, `@types/node` ^20 → ^22(vitest peer 요구), 테스트 안 `../` 금지를 위해 `@tests/*` 별칭 추가, 로드맵의 "링크 다중"은 `링크`가 url 속성(값 1개)이라 0개/1개/위험 주소로 대체. 규칙 문서(`shrimp-rules.md`·`CLAUDE.md`) 반영은 Task 030
 
-- **Task 025: 노션 변환·화이트리스트·재검증 요청 단위 테스트 (F001, F010, F011)** (예상 1일)
+- **Task 025: 노션 변환·화이트리스트·재검증 요청 단위 테스트 (F001, F010, F011)** ✅ - 완료 (예상 1일)
   - `tests/unit/notion-parser.test.ts`: `isPublishedProject`(카테고리·공개 조합 4종), `transformNotionToProject` 필드별 매핑
   - 화이트리스트 회귀: 변환 결과의 키 집합이 `Project` 필드와 **정확히 일치**하고, 비공개 속성이 주입된 픽스처에서도 결과 JSON에 비공개 속성명·값이 0건
   - Zod 경계: 필수 필드(`title`·`status`) 누락·형식 오류 시 `null`, 알 수 없는 상태값, `최근 수정일` 비어 있음 → `last_edited_time` 폴백, 둘 다 해석 불가 시 건너뜀, 빈 문자열·공백만 있는 텍스트
@@ -184,8 +185,9 @@ v1 오픈 이슈 1~4는 v1 로드맵에서 종결 또는 Task 023에서 처리�
     - 경계: 빈 개발언어 → `[]`, 링크 0/1/다중, `file` vs `external` 이미지 URL, 최대 길이 텍스트, 이모지·특수문자
     - 보안: 비공개 속성 주입 픽스처 결과에 비공개 문자열 0건, 재검증 요청 파서가 시크릿을 오류 메시지에 포함하지 않음
   - 완료 조건: 위 테스트 통과 + 대상 파일 라인 커버리지 90% 이상 + 공통 완료 조건 충족 (전환 기간 예외 적용)
+  - 결과: `tasks/025-parser-security-tests.md` 참고. 8개 파일 134개 테스트 통과(추가 120개), 대상 파일 라인 커버리지 `notion-parser` 100%·`revalidate-request`·`safe-url`·`seo` 100%, `src/` 변경 없음. 소스를 일부러 깨뜨려 시험: 공개 조건·시크릿 최소 길이·위험 프로토콜 변조는 테스트가 잡았고, 상수 시간 비교(`timingSafeEqual`)를 일반 비교로 바꾼 변조는 결과 값이 같아 잡지 못함(단위 테스트의 한계로 기록). Vitest 5의 text 커버리지 표는 100% 파일을 숨기므로 수치는 json-summary로 확인
 
-- **Task 026: 필터·정렬·인접·대표·블록 변환 단위 테스트 (F003, F004, F005)** (예상 1~1.5일)
+- **Task 026: 필터·정렬·인접·대표·블록 변환 단위 테스트 (F003, F004, F005)** ✅ - 완료 (예상 1~1.5일)
   - `filters.ts`: `parseFilterParams`(허용되지 않은 상태·언어 무시, 키워드 트림·50자 자르기, 배열/단일 쿼리), `filterProjects`(상태 일치, 언어 OR, 키워드 대소문자 무시 제목·요약 부분 일치, 조합), `sortProjects`(최근 수정일 내림차순·동일 날짜 안정성·원본 불변), `extractLanguageOptions`(빈도순·0건 제외), `filtersToSearchParams`↔`parseFilterParams` 왕복, `hasActiveFilters`
   - `findAdjacentProjects`(첫·마지막·단일·미존재 id·정렬 기준이 `sortProjects`와 동일), `pickFeaturedProjects`(대표 우선·초과 시 최신 N건·대표 0건 시 최신 N건 대체)
   - `notion-block-parser`: 지원 블록 9종 변환, 리치 텍스트 주석 조합, 위험 링크 무력화, 미지원 블록 생략·`countUnsupported` 집계
@@ -197,22 +199,24 @@ v1 오픈 이슈 1~4는 v1 로드맵에서 종결 또는 Task 023에서 처리�
     - 경계: 빈 배열, 결과 0건, 51자 키워드, 공백·이모지 키워드, 깊이·개수 상한 정확히 경계값(N, N+1), 동시성 상한 경계
     - 보안: `javascript:`·`data:` 링크가 링크로 변환되지 않음
   - 완료 조건: 위 테스트 통과 + 커버리지 임계값 통과 + 공통 완료 조건 충족 (전환 기간 예외 적용)
+  - 결과: `tasks/026-filter-block-unit-tests.md` 참고. 15개 파일 283개 테스트 통과(추가 149개), 대상 14개 파일 라인 100%·분기 98.09%, 임계값(라인 90%·분기 80%) 설정 후 일부 테스트만 실행하면 종료 코드 1로 실패함을 확인. 소스 변조 15종(필터 OR→AND, 경계값 ±1, 위험 링크·이미지 검사 제거 등)을 모두 테스트가 잡음. **발견·수정: `createLimiter`가 작업의 동기 예외 시 슬롯을 반환하지 않던 결함**(`concurrency.ts` 1개 파일, 사용자 결정으로 수정, 수정 전 소스에서는 새 테스트 3개가 실패함을 확인)
 
-- **Task 027: Playwright E2E 러너 및 노션 모킹 전략 구축 (F001)** (예상 1.5~2일)
+- **Task 027: Playwright E2E 러너 및 노션 모킹 전략 구축 (F001)** ✅ - 완료 (예상 1.5~2일)
   - 노션 호출은 서버(Server Component·ISR)에서 일어나 브라우저 `page.route`로는 가로챌 수 없음 → **서버 측 노션 의존을 끊는 방식**을 결정하고 구현
   - 기본안: `tests/e2e/notion-stub/` 로컬 스텁 서버가 Task 024 픽스처로 `databases.retrieve`·`dataSources.query`·`pages.retrieve`·`blocks.children.list` 응답을 재현, `src/lib/notion.ts`가 테스트 전용 환경변수(예: `NOTION_API_BASE_URL`)가 있을 때만 SDK `baseUrl`로 사용
   - 안전장치: `env.ts` 스키마에서 해당 변수는 `VERCEL_ENV=production`이면 거부, 환경변수 3곳 동시 수정 규칙 준수(`env.ts`·`.env.local.example`·README)
   - 스텁 시나리오 전환: 정상 / 노션 500 / 429 / 지연 / 공개 0건 / 필수 필드 누락 1건 등 픽스처 세트를 요청 헤더나 관리 엔드포인트로 전환 가능하게 구성(빌드 캐시와 충돌하지 않도록 시나리오별 서버 기동 방식도 검토)
   - `@playwright/test` 추가, `playwright.config.ts`(`webServer`: 스텁 서버 + `npm run build && npm run start`, 프로젝트: Chromium 375px·1280px, 실패 시 trace·스크린샷), 스크립트 `test:e2e`
-  - ⚠️ **결정 필요 (오픈 이슈 7)**: E2E 노션 모킹 방식
+  - ✅ **결정 완료 (오픈 이슈 7, 2026-12-04)**: 기본안 채택 (로컬 스텁 서버 + SDK `baseUrl` 주입). 안전장치로 프로덕션 거부에 더해 로컬 호스트 주소만 허용
   - **테스트 (Playwright 러너 + MCP 탐색 검증)**:
     - 정상: 스텁 데이터로 빌드·기동한 앱에서 홈·목록·상세가 픽스처 값으로 렌더링(스모크 1건)
     - 오류: 스텁이 500을 반환하는 시나리오에서 에러 UI, 스텁 서버 미기동 시 테스트가 명확한 메시지로 실패
     - 경계: 공개 0건 시나리오에서 빈 상태 UI, `baseUrl` 변수 없이 기동하면 실제 노션 주소를 사용(기존 동작 불변)
     - 보안: `VERCEL_ENV=production` + 스텁 변수 조합에서 env 파싱 실패, 스텁 응답·로그에 실제 토큰 없음
   - 완료 조건: 위 테스트 통과 + 로컬에서 `npm run test:e2e` 1회 완주 + 공통 완료 조건 충족 (전환 기간 예외 적용)
+  - 결과: `tasks/027-playwright-notion-stub.md` 참고. 18개 파일 348개 단위 테스트(추가 65개)와 E2E 3개 시나리오 22개 테스트 통과(시나리오 순서를 뒤집어도 통과), 소스 변조 9종을 모두 테스트가 잡음. **발견·수정 2건: ① `/projects`가 노션을 먼저 호출해 노션 장애 중 빌드가 실패하던 문제(`page.tsx`의 `searchParams` 읽기 순서 변경, 로드맵 범위 밖 `src/` 변경), ② E2E가 `.next`에 스텁 데이터를 남겨 이후 일반 빌드가 스텁 데이터로 만들어지던 문제(실행기가 종료 후 `.next` 삭제)**. 한계: Next 이미지 최적화가 픽스처의 가짜 이미지 주소로 실제 호스트에 요청(403, 테스트 영향 없음), 429·지연·필수 필드 누락 시나리오는 E2E 스펙 없음(Task 028)
 
-- **Task 028: E2E 스모크·보안 회귀 시나리오 자동화 (F002~F005, F010~F015)** (예상 1.5일)
+- **Task 028: E2E 스모크·보안 회귀 시나리오 자동화 (F002~F005, F010~F015)** ✅ - 완료 (예상 1.5일)
   - 방문자 여정: 홈 → 대표 카드 → 상세 → GitHub/데모 링크(`rel`·`target` 검증), 홈 → 목록 → 필터(상태·언어·키워드·칩 해제·초기화) → 상세 → 이전/다음 연속 이동, 목록 → 상세 2클릭 이내
   - 상태·라우팅: 비공개 id·AI 아님 id·형식 오류 id·없는 경로 → **HTTP 404 상태 코드**와 404 화면, 노션 500 시나리오의 에러 바운더리와 "다시 시도", 잘못된 쿼리 파라미터 무시
   - 보안 회귀(MVP 성공 지표 "비공개 노출 0건" 자동화): 홈·목록·상세·404의 HTML과 RSC 페이로드(`RSC: 1` 요청)를 받아 비공개 속성명 5종·드라이브 경로·토큰 패턴 검색 0건, `sitemap.xml`에 비공개 id 미포함, 클라이언트 JS 번들에 서버 전용 변수 값 0건
@@ -220,20 +224,22 @@ v1 오픈 이슈 1~4는 v1 로드맵에서 종결 또는 Task 023에서 처리�
   - 품질 회귀: 다크모드 토글 후 새로고침 유지, 375px 가로 스크롤 없음, 콘솔 에러 0건, 키보드 Tab 이동으로 건너뛰기 링크·필터 조작(선택: `@axe-core/playwright`로 심각 위반 0건)
   - **테스트 (Playwright 러너)**: 위 시나리오를 `tests/e2e/*.spec.ts`로 작성해 정상·오류·경계·보안 각 1개 이상 포함, 375px·1280px 두 프로젝트에서 통과, 3회 연속 실행 시 불안정(flaky) 0건
   - 완료 조건: 위 테스트 통과 + 공통 완료 조건 충족 (이 Task부터 자동 E2E 필수)
+  - 결과: `tasks/028-e2e-smoke-security-regression.md` 참고. 단위 테스트 19개 파일 375개 통과(커버리지 라인 100%·분기 98.09%), **E2E 4개 시나리오 220개 통과·2개 건너뜀(`fixme`), 전체 3회 연속 실행에서 실패·불안정 0건**(약 2분). 스텁에 `private-props` 시나리오(공개 프로젝트에 비공개 속성 5종 주입)를 더해 화이트리스트가 실제로 막는지 HTML·RSC·사이트맵·robots·JS 번들·수화 후 DOM·접근성 트리에서 확인, 스캐너 자체는 단위 테스트 16개로 고정. 앱 소스 변조 6종(비공개 속성 읽기, 404 상태 코드, `no-store` 제거, 본문 한도, 시크릿 HTML·번들 유출)을 모두 테스트가 잡음. **미결정 발견 1건: 노션 장애 + 캐시 없음일 때 상세 페이지가 브랜드 에러 UI가 아니라 Next 기본 500 페이지를 돌려줌(`test.fixme`, 사용자 결정 필요)**. 그 밖에 상세 404의 `robots` 메타 중복(무해), 빠른 연속 필터 변경·연속 뒤로 가기의 경합 관찰(원인 미조사). 한계: `@axe-core/playwright` 미도입(선택 항목), 429·지연·필수 필드 누락 시나리오는 E2E 스펙 없음
 
-- **Task 029: GitHub Actions CI 파이프라인 구축** (예상 1일)
+- **Task 029: GitHub Actions CI 파이프라인 구축** 🔄 - 구현·로컬 검증 완료, GitHub 실행 확인 대기 (예상 1일)
   - `.github/workflows/ci.yml`: `pull_request`·`main` push 트리거, `concurrency`로 이전 실행 취소, `npm ci` 캐시
   - 작업 구성: ① `check-all` ② `test`(커버리지 리포트 아티팩트) ③ `build`(형식만 맞는 더미 노션 변수 + 스텁 서버로 빌드 — 빌드 중 `generateStaticParams`·sitemap이 노션을 호출하므로 실제 시크릿 없이 통과해야 함) ④ `test:e2e`(Playwright Chromium 캐시, 실패 시 리포트·trace 업로드)
   - `.github/dependabot.yml`: npm 주 1회, `next`·`eslint-config-next`·`@notionhq/client`·`zod` 그룹화 → 업그레이드 PR이 CI로 자동 검증되게 함
   - 실제 노션 시크릿은 PR CI에서 쓰지 않음(외부 기여·포크 PR 유출 방지), 워크플로 권한 최소화(`permissions: contents: read`)
   - 소유자 작업: `main` 브랜치 보호에 CI 필수 체크 지정, Vercel Git 연동과 CI의 역할 구분(Vercel은 배포, CI는 검증)
-  - ⚠️ **결정 필요 (오픈 이슈 8)**: Node 버전·필수 체크·의존성 갱신 봇
+  - ✅ **결정 완료 (오픈 이슈 8, 2026-12-04)**: Node 22 LTS(`.nvmrc`), 필수 체크 지정은 소유자 작업, Dependabot 주 1회(`next`+`eslint-config-next`·`@notionhq/client`·`zod` 그룹, 나머지 개별)
   - **테스트 (CI 실측 + Playwright MCP로 GitHub 화면 탐색 검증)**:
     - 정상: 테스트 PR에서 4개 작업 모두 녹색, 전체 10분 이내
     - 오류: 의도적으로 필터 로직을 깨뜨린 PR → `test` 실패, 비공개 속성을 노출하도록 깨뜨린 PR → 보안 E2E 실패, 포맷 위반 → `check-all` 실패(확인 후 되돌림)
     - 경계: 캐시 없는 첫 실행 시간 기록, 같은 브랜치 연속 푸시 시 이전 실행 취소
     - 보안: 워크플로 로그에 시크릿·토큰 0건, 포크 PR에서 Secrets 접근 불가
   - 완료 조건: 위 테스트 통과 + 공통 완료 조건 충족 (이 Task부터 CI 녹색 필수)
+  - 진행 결과: `tasks/029-github-actions-ci.md` 참고. 워크플로 4개 작업(`check-all`·`test`·`build`·`e2e`), `.nvmrc`, Dependabot(npm + GitHub Actions)을 만들고 **`CI=true`로 각 작업 명령을 로컬에서 그대로 실행해 모두 통과**(단위 385개, E2E 220개 통과·2개 건너뜀). `build` 작업은 노션 오류를 삼켜 빌드가 조용히 통과하는 문제를 막으려고 스텁 기동 → 빌드 → 스텁 호출 여부·정적 생성된 상세 경로(공개 3건, 비공개·AI 아님 0건) 확인 스크립트(`npm run test:build`)로 만들었고, 변조 3종을 모두 잡음(`generateStaticParams`가 빈 목록이면 `next build`는 성공해도 이 검사가 실패). **남은 항목(GitHub 실행이 필요해 커밋·푸시 대기)**: 4개 작업 녹색·10분 이내, 캐시 없는 첫 실행 시간, 연속 푸시 시 이전 실행 취소, 의도적으로 깨뜨린 PR 3종, 러너 로그의 시크릿 0건, 소유자의 `main` 브랜치 보호 필수 체크 지정. 한계: Node 22를 로컬에서 실행하지 못함(로컬 24, 의존성 `engines`는 확인)
 
 - **Task 030: 테스트 체계 전환 마무리 및 Phase 6 회귀 검증** (예상 0.5~1일)
   - 개발 규칙 문서 갱신: `CLAUDE.md`(명령어에 `test`·`test:e2e`·`test:coverage`, 완료 체크리스트), `shrimp-rules.md`(디렉터리 표에 `tests/`·`.github/`·`scripts/` 추가, "Playwright MCP 외 대체 금지" 조항을 새 DoD로 교체, 문서 우선순위의 로드맵 경로를 `docs/ROADMAP.md`로 갱신), `README.md`(테스트 실행법·스텁 서버 사용법), `tasks/000-sample.md`(테스트 체크리스트를 자동화/탐색 검증으로 분리)
