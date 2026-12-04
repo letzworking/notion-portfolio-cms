@@ -33,6 +33,7 @@
 - 외부 API: @notionhq/client (data source 기반)
 - 검증: Zod
 - 개발 도구: ESLint 9, Prettier 3, Husky, lint-staged
+- 테스트: Vitest (단위), Playwright (E2E, 노션은 로컬 스텁 서버), GitHub Actions (CI)
 - 배포: Vercel
 
 ## 🚀 시작하기
@@ -51,9 +52,14 @@ npm run dev
 # 모든 검사 (타입체크 + 린트 + 포맷)
 npm run check-all
 
+# 단위 테스트 (노션 토큰 없이 실행됩니다)
+npm run test
+
 # 프로덕션 빌드
 npm run build
 ```
+
+E2E 테스트 실행법은 아래 [🧪 테스트](#-테스트)를 참고하세요.
 
 ### 환경 변수
 
@@ -98,6 +104,79 @@ curl -X POST https://example.com/api/revalidate \
 - 응답: 200(성공), 400(형식 오류·허용되지 않은 대상·본문 1KB 초과), 401(시크릿 누락·불일치·서버 미설정), 405(POST 외), 429(요청 과다, `Retry-After`), 500(실행 오류). 모든 응답은 `Cache-Control: no-store`입니다.
 - rate limit: 클라이언트당 분당 10회(전역 60회). 인메모리 방식이라 서버리스 환경에서는 인스턴스마다 따로 세므로 엄격한 전역 제한이 아닙니다 (MVP 허용 범위).
 - 노션 버튼 자동화 연동: 노션 자동화의 "웹훅 보내기"는 커스텀 헤더(`x-revalidate-secret`)를 지원하지만, **본문을 사용자가 정할 수 없고 형식이 문서화되어 있지 않습니다.** 이 API는 본문이 `{"tag":"projects"}`(1KB 이하, `tag`·`path` 외 필드 불가)여야 하므로 노션이 보내는 본문 그대로는 400이 될 수 있습니다. 이 저장소는 웹훅 연동을 구현하지 않으며, 연동하려면 실제 요청 본문을 확인한 뒤 방식을 정해야 합니다(쿼리스트링 대상 지정 지원, 중계기 사용 등 — `tasks/023-vercel-deploy.md` 참고). 연동하지 않아도 300초 자동 반영과 아래 수동 호출로 충분합니다.
+
+## 🧪 테스트
+
+테스트는 **실제 노션 토큰 없이** 돕니다. 단위 테스트는 형식만 맞는 가짜 환경값을 스스로 주입하고(`tests/setup.ts`), E2E는 노션 대신 로컬 스텁 서버를 호출합니다. 개발자 PC의 `.env.local`(실제 토큰)은 테스트 결과에 영향을 주지 않습니다. Node 22 이상을 쓰세요(`.nvmrc`: 22).
+
+| 구분           | 위치                     | 도구       | 확인하는 것                                                                                                    |
+| -------------- | ------------------------ | ---------- | -------------------------------------------------------------------------------------------------------------- |
+| 단위 테스트    | `tests/unit/`            | Vitest     | 노션 응답 변환·공개 필드 화이트리스트·필터·이전/다음·대표 선정·블록 변환·env 검증 등                           |
+| E2E            | `tests/e2e/specs/`       | Playwright | 방문자 여정, 필터, 404·에러 UI, 재검증 API 규약, 비공개 정보 노출 0건(HTML·RSC·번들·사이트맵), 다크모드·접근성 |
+| 노션 스텁 서버 | `tests/e2e/notion-stub/` | Node.js    | 시나리오별로 노션 API 응답을 흉내 냄                                                                           |
+| 픽스처         | `tests/fixtures/notion/` | JSON       | 단위·E2E가 함께 쓰는 노션 응답 (가짜 값만)                                                                     |
+
+### 단위 테스트
+
+```bash
+npm install                 # 처음 한 번 (CI와 똑같이 하려면 npm ci)
+npm run test                # 전체 실행
+npm run test:watch          # 파일을 고칠 때마다 다시 실행
+npm run test:coverage       # 커버리지 측정 + 임계값 검사 (미달하면 실패), 리포트는 coverage/
+npx vitest run tests/unit/filters.test.ts   # 파일 하나만
+```
+
+커버리지 임계값은 `src/lib/filters.ts`와 `src/lib/utils/**`에 라인 90%·분기 80%입니다 (`vitest.config.mts`).
+
+### E2E 테스트
+
+```bash
+# 개발 서버(npm run dev)가 켜져 있다면 먼저 끄세요. 같은 .next 폴더를 쓰기 때문입니다.
+npm run test:e2e:install    # 처음 한 번: Playwright용 Chromium 설치
+                            # (리눅스에서 시스템 라이브러리가 없다면 npx playwright install --with-deps chromium)
+npm run test:e2e            # 전체 시나리오를 차례로 실행 (PC에 따라 약 2~5분)
+```
+
+`npm run test:e2e`는 시나리오(`normal`·`private-props`·`empty`·`notion-500`)마다 **스텁 서버 기동 → 빌드 → 앱 기동(포트 4000) → 375px·1280px 브라우저 + HTTP 스펙 실행**을 따로 반복합니다. 시나리오마다 스텁 응답이 달라서 빌드 시점의 캐시가 섞이면 안 되기 때문입니다. 하나가 실패해도 나머지를 계속 실행하고, 마지막에 요약을 출력하며, 하나라도 실패하면 종료 코드 1로 끝납니다.
+
+```bash
+npm run test:e2e -- notion-500                    # 시나리오 하나만
+npm run test:e2e -- normal --project=mobile-375   # 뷰포트 하나만 (mobile-375 / desktop-1280 / api)
+npm run test:e2e -- normal --grep=404             # 이름으로 거르기 (공백이 든 값은 셸이 쪼개므로 공백 없는 값을 쓰세요)
+npm run test:e2e -- empty --headed                # 브라우저를 눈으로 보며 실행
+npx playwright show-report playwright-report/normal   # 시나리오별 HTML 리포트 (실패 시 trace·스크린샷 포함)
+npm run test:build          # 스텁으로 일반 빌드 + 공개 프로젝트 상세가 정적 생성됐는지 확인 (CI의 build 작업)
+```
+
+- 실행이 끝나면 **`.next`가 삭제**됩니다. 스텁 데이터로 만든 산출물이 이후 `npm run build`·`start`에 섞이지 않게 하려는 것이며 정상입니다. 도중에 Ctrl+C로 끊었다면 `.next`를 직접 지우세요.
+- `test-results/`·`playwright-report/`·`coverage/`는 Git에 올라가지 않습니다.
+- 시나리오: `normal`(공개 3건 + 비공개·AI 아님 페이지), `private-props`(공개 프로젝트에 비공개 속성을 주입해 화이트리스트가 막는지 확인), `empty`(공개 0건), `notion-500`(모든 노션 호출이 500). 스펙이 없는 `missing-field`·`rate-limit-429`·`slow`는 스텁에만 있어 직접 띄워 눈으로 확인할 때 쓰세요.
+- E2E 중 Next 이미지 최적화가 픽스처의 가짜 이미지 주소로 실제 호스트에 요청해 403이 나는 로그가 보일 수 있습니다. 테스트 결과와 무관합니다.
+
+### 스텁 서버를 직접 띄워 보기
+
+화면을 눈으로 확인하거나 특정 시나리오를 디버깅할 때 스텁을 따로 띄울 수 있습니다.
+
+```bash
+# 터미널 1: 스텁 서버 (STUB_SCENARIO: normal / private-props / empty / notion-500 / missing-field / rate-limit-429 / slow, 기본 normal)
+STUB_SCENARIO=normal STUB_PORT=4010 npx tsx tests/e2e/notion-stub/start.ts
+# PowerShell: $env:STUB_SCENARIO='normal'; npx tsx tests/e2e/notion-stub/start.ts
+
+# 터미널 2: 앱을 스텁에 연결해 실행 (값은 모두 가짜)
+NOTION_API_KEY=secret_e2e_stub_dummy_token_not_real \
+NOTION_DATABASE_ID=eeeeeeeeeeeeeeeeeeeeeeeeeeee0001 \
+NOTION_API_BASE_URL=http://127.0.0.1:4010 \
+npm run dev
+```
+
+이미 떠 있는 스텁(포트 4010)·앱(포트 4000)에 대해 스펙만 돌리려면 `E2E_EXTERNAL_SERVERS=1 E2E_SCENARIO=normal npx playwright test`를 씁니다. 앱은 `tests/e2e/support/e2e-config.ts`의 가짜 환경값으로 빌드·기동해야 합니다. 스텁이 없으면 원인과 해결 방법을 알려 주는 메시지로 먼저 실패하고, 포트는 `E2E_APP_PORT`·`E2E_STUB_PORT`로 바꿀 수 있습니다.
+
+### 테스트를 쓸 때
+
+- 새 로직에는 **같은 변경에 테스트를 함께** 추가합니다. 순수 함수·API 로직은 `tests/unit`, 사용자 플로우·보안 회귀는 `tests/e2e`입니다.
+- 노션 응답이 필요하면 `tests/fixtures/notion/`의 픽스처를 쓰거나 추가하세요. **실제 토큰·DB ID·로컬 경로는 넣지 않습니다.**
+- 새 회귀 테스트는 결함을 일부러 되살렸을 때 실패하는지 한 번 확인하세요.
+- 자동화하기 어려운 항목(시각 품질, 실제 노션·프로덕션 연동)만 Playwright MCP로 직접 확인하고 작업 파일(`tasks/`)에 사유와 함께 기록합니다. Task 015·019의 v1 시나리오가 어떤 자동화 테스트로 대체됐는지는 `tasks/030-phase6-regression.md`의 대조표를 보세요.
 
 ## 🔍 CI (GitHub Actions)
 
